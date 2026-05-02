@@ -1,0 +1,19 @@
+# Hosts to distribute SSH keys to (one per line).
+# Names must match entries in ~/.ssh/config.
+
+# Network infrastructure
+canaveral
+
+# Servers VLAN
+voyager1
+voyager2
+pioneer
+discovery
+hubble
+curiosity
+
+# Storage VLAN
+skylab
+
+# Trusted VLAN
+perseverance

@@ -1,0 +1,136 @@
+#!/usr/bin/env bash
+#
+# Distribute SSH public keys to homelab hosts defined in ~/.ssh/config.
+# Reads hosts from ~/.ssh/hosts (one per line) or falls back to a
+# built-in list derived from the SSH config.
+#
+# Usage:
+#   share-ssh-keys                  # distribute default key to all hosts
+#   share-ssh-keys id_ed25519_alt   # distribute a specific key
+#   share-ssh-keys --list           # show which hosts would be targeted
+
+set -uo pipefail
+
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+RED='\033[0;31m'
+NC='\033[0m'
+
+info()  { printf "${GREEN}%s${NC}\n" "$*"; }
+warn()  { printf "${YELLOW}%s${NC}\n" "$*"; }
+fail()  { printf "${RED}%s${NC}\n" "$*"; }
+
+HOSTS_FILE="$HOME/.ssh/hosts"
+
+DEFAULT_HOSTS=(
+    voyager1
+    voyager2
+    pioneer
+    discovery
+    hubble
+    curiosity
+    skylab
+    perseverance
+)
+
+load_hosts() {
+    if [[ -f "$HOSTS_FILE" ]]; then
+        local hosts=()
+        while IFS= read -r line; do
+            line="${line%%#*}"
+            line="${line// /}"
+            [[ -n "$line" ]] && hosts+=("$line")
+        done < "$HOSTS_FILE"
+        if [[ ${#hosts[@]} -gt 0 ]]; then
+            printf '%s\n' "${hosts[@]}"
+            return
+        fi
+    fi
+    printf '%s\n' "${DEFAULT_HOSTS[@]}"
+}
+
+if [[ "${1:-}" == "--list" ]]; then
+    echo "Hosts that will receive keys:"
+    while IFS= read -r h; do
+        echo "  $h"
+    done < <(load_hosts)
+    echo ""
+    echo "Override by creating $HOSTS_FILE (one host per line)."
+    exit 0
+fi
+
+KEY_NAME="${1:-id_ed25519}"
+KEY_PATH="$HOME/.ssh/$KEY_NAME"
+
+echo ""
+info "=== SSH Key Distribution ==="
+echo ""
+
+if [[ ! -d "$HOME/.ssh" ]]; then
+    warn "Creating ~/.ssh directory..."
+    mkdir -p "$HOME/.ssh"
+    chmod 700 "$HOME/.ssh"
+fi
+
+if [[ -f "$KEY_PATH" ]]; then
+    info "Using existing key: $KEY_PATH"
+else
+    warn "No key found at $KEY_PATH -- generating..."
+    read -rp "Email for key comment (enter for default): " email
+    email="${email:-$(whoami)@$(hostname -s)}"
+    ssh-keygen -t ed25519 -C "$email" -f "$KEY_PATH"
+    [[ $? -eq 0 ]] || { fail "Key generation failed"; exit 1; }
+fi
+
+echo ""
+info "Public key:"
+cat "${KEY_PATH}.pub"
+echo ""
+
+eval "$(ssh-agent -s)" > /dev/null 2>&1
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    ssh-add --apple-use-keychain "$KEY_PATH" 2>/dev/null || ssh-add "$KEY_PATH"
+else
+    ssh-add "$KEY_PATH" 2>/dev/null || true
+fi
+
+echo ""
+info "=== Distributing to hosts ==="
+echo ""
+
+SUCCESS=()
+FAILED=()
+SKIPPED=()
+
+while IFS= read -r host; do
+    printf "${YELLOW}%-20s${NC} " "$host"
+
+    resolved=$(ssh -G "$host" 2>/dev/null | awk '/^hostname /{print $2}')
+    if [[ -z "$resolved" ]]; then
+        fail "not in ssh config, skipping"
+        SKIPPED+=("$host")
+        continue
+    fi
+
+    if ! ping -c 1 -W 2 "$resolved" > /dev/null 2>&1; then
+        fail "unreachable ($resolved)"
+        SKIPPED+=("$host")
+        continue
+    fi
+
+    if ssh-copy-id -i "${KEY_PATH}.pub" "$host" 2>/dev/null; then
+        info "done"
+        SUCCESS+=("$host")
+    else
+        fail "failed"
+        FAILED+=("$host")
+    fi
+done < <(load_hosts)
+
+echo ""
+info "=== Summary ==="
+[[ ${#SUCCESS[@]} -gt 0 ]] && info "  Succeeded: ${SUCCESS[*]}"
+[[ ${#SKIPPED[@]} -gt 0 ]] && warn "  Skipped:   ${SKIPPED[*]}"
+[[ ${#FAILED[@]} -gt 0 ]]  && fail "  Failed:    ${FAILED[*]}"
+echo ""
+info "Test with: ssh <hostname>"

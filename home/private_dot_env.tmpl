@@ -1,18 +1,21 @@
 {{/*
     Rendered to ~/.env with 0600 permissions (`private_` prefix).
-    Sourced by shell rc files. Zero-valued exports today; replace with
-    1Password `op` reads once the secrets migration happens. Example:
+    Sourced by shell rc files. Secrets are resolved at `chezmoi apply` time
+    via 1Password CLI — fast shell startup, no runtime `op` calls.
 
-        export FOO="{{ `{{ (onepasswordRead "op://Personal/Foo/credential") }}` }}"
-
-    TODO(secrets-migration): fill these in against the Personal vault.
+    URI format:  op://VaultName/ItemName/FieldName
+    Run `op item list` to find exact vault/item names.
+    Run `op item get "ItemName" --fields label=<field>` to verify field names.
 */}}
 
-export ANTHROPIC_API_KEY=""
-export ANTHROPIC_OAUTH_TOKEN=""
-export OPENAI_API_KEY=""
+export ANTHROPIC_API_KEY="{{ onepasswordRead "op://Personal/Anthropic/API Key" }}"
+export ANTHROPIC_OAUTH_TOKEN="{{ onepasswordRead "op://Personal/Anthropic/OAuth Token" }}"
+export OPENAI_API_KEY="{{ onepasswordRead "op://Personal/OpenAI/API Key" }}"
+export LINEAR_API_KEY="{{ onepasswordRead "op://Personal/Linear/API Key" }}"
+export OPENROUTER_API_KEY="{{ onepasswordRead "op://Personal/OpenRouter/API Key" }}"
+export FORGEJO_API_KEY="{{ onepasswordRead "op://Personal/Forgejo/API Key" }}"
 
 {{ if .work -}}
 # Work secrets — populate against the Work vault once migrated.
-# export EMPYREAN_VPN_TOKEN=""
+# export EMPYREAN_VPN_TOKEN="{{ onepasswordRead "op://Work/Empyrean VPN/token" }}"
 {{- end }}
