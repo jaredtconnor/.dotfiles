@@ -35,7 +35,13 @@
         {
             "host": "discovery",
             "args": [],
-            "projects": []
+            "projects": [
+                {
+                    "paths": [
+                        "/home/eigyn/homelab/./"
+                    ]
+                }
+            ]
         },
         {
             "host": "apollo",
@@ -45,11 +51,6 @@
                 {
                     "paths": [
                         "/Users/jaredconnor/Development/nanoclaw"
-                    ]
-                },
-                {
-                    "paths": [
-                        "/Users/jaredconnor/Development/personal-assistant/./"
                     ]
                 },
                 {

@@ -31,6 +31,7 @@ AppData
 {{- if ne .chezmoi.os "linux" }}
 # Linux-only (VS Code on Linux uses ~/.config/Code/ instead of ~/Library)
 .config/Code
+.config/Cursor
 {{- end }}
 
 # Editor variants not currently used
