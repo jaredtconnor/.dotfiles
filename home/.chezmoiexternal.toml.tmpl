@@ -60,12 +60,12 @@
 {{- if .work }}
 [".local/share/chezmoi-skills-personal"]
     type = "git-repo"
-    url = "git@github.com-personal:jaredtconnor/skills-personal.git"
+    url = "ssh://git@git.jcdev.io:222/eigyn/skills.git"
     refreshPeriod = "168h"
 {{- else }}
 [".local/share/chezmoi-skills-personal"]
     type = "git-repo"
-    url = "git@github.com:jaredtconnor/skills-personal.git"
+    url = "ssh://git@git.jcdev.io:222/eigyn/skills.git"
     refreshPeriod = "168h"
 {{- end }}
 
