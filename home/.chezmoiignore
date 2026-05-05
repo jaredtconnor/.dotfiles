@@ -35,6 +35,11 @@ AppData
 # Editor variants not currently used
 .config/lunarvim
 
+{{- if not .work }}
+# Work GitHub key only needed on work machines
+.ssh/jared-github-work.pub
+{{- end }}
+
 {{/*
     Skills and agents arrive via chezmoi-external into
     ~/.local/share/chezmoi-skills-personal and (on work) -work.

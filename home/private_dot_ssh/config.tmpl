@@ -1,44 +1,36 @@
 {{/*
     Rendered to ~/.ssh/config with 0600 perms (private_ prefix).
 
-    Identity model (mirrors the git config approach):
-      - On personal machines: github.com uses the personal key.
-        github.com-personal is available as an explicit alias for repos
-        whose remote URLs already use it (e.g. chezmoi externals).
-      - On work machines: github.com uses the work key.
-        github.com-personal is how you reach personal repos from the
-        work machine without touching the default github.com identity.
+    Identity model — three categories of SSH key:
+      1. Admin identity (jared-homelab-admin): lives in 1Password,
+         used from workstations to reach any homelab host.
+      2. External identities (jared-github-personal, jared-github-overindex,
+         jared-github-work): also in 1Password, scoped per org/account.
+      3. Service identities: per-job keys that live on-disk on the source
+         server. Not managed here — they never leave their host.
 
-    Key paths are configurable via chezmoi.toml data:
-      personal_ssh_key  -- defaults to id_ed25519
-      work_ssh_key      -- defaults to id_ed25519_work
+    The 1Password SSH agent serves private keys; public key .pub files
+    on disk are just hints so the agent knows which key to offer
+    (avoids the SSH six-key limit).
 
-    UseKeychain is macOS-only (Apple Keychain integration for passphrases).
-
-    Homelab hosts are always present on every machine -- they are on your
-    private network and harmless to have in the config even on work.
+    Infra hosts use IPs, not DNS names — when Pi-hole is the thing
+    that's broken, DNS won't resolve.
 */}}
 
-{{- $personalKey := "id_ed25519" -}}
-{{- $workKey := "id_ed25519_work" -}}
-{{- if (index . "personal_ssh_key") -}}
-  {{- $personalKey = .personal_ssh_key -}}
-{{- end -}}
-{{- if (index . "work_ssh_key") -}}
-  {{- $workKey = .work_ssh_key -}}
-{{- end -}}
+{{- $personalKey := "jared-github-personal" -}}
+{{- $overindexKey := "jared-github-overindex" -}}
+{{- $workKey := "jared-github-work" -}}
+{{- $homelabKey := "jared-homelab-admin" -}}
 
 # ============================================================
-# Default settings
+# 1Password SSH agent
 # ============================================================
-# Note: no default IdentityFile -- github.com and github.com-personal
-# declare their keys explicitly below. Setting IdentityFile here would
-# leak into every Host match (it's additive) and cause the wrong key
-# to be offered first to github.com.
-Host *
-    AddKeysToAgent yes
 {{- if eq .chezmoi.os "darwin" }}
-    UseKeychain yes
+Host *
+    IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+{{- else if eq .chezmoi.os "linux" }}
+Host *
+    IdentityAgent ~/.1password/agent.sock
 {{- end }}
 
 # ============================================================
@@ -50,14 +42,21 @@ Host *
 Host github.com
     HostName github.com
     User git
-    IdentityFile ~/.ssh/{{ $workKey }}
+    IdentityFile ~/.ssh/{{ $workKey }}.pub
     IdentitiesOnly yes
 
-# Explicit personal alias -- use for personal repos on work machine
+# Personal repos on work machine (used by chezmoi externals)
 Host github.com-personal
     HostName github.com
     User git
-    IdentityFile ~/.ssh/{{ $personalKey }}
+    IdentityFile ~/.ssh/{{ $personalKey }}.pub
+    IdentitiesOnly yes
+
+# Over Index repos on work machine
+Host github-overindex
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/{{ $overindexKey }}.pub
     IdentitiesOnly yes
 
 {{- else }}
@@ -66,101 +65,126 @@ Host github.com-personal
 Host github.com
     HostName github.com
     User git
-    IdentityFile ~/.ssh/{{ $personalKey }}
+    IdentityFile ~/.ssh/{{ $personalKey }}.pub
     IdentitiesOnly yes
 
-# Alias kept so remote URLs that reference github.com-personal
-# (e.g. chezmoi externals) resolve correctly on personal machines too
+# Alias so remote URLs using github.com-personal resolve on all machines
 Host github.com-personal
     HostName github.com
     User git
-    IdentityFile ~/.ssh/{{ $personalKey }}
+    IdentityFile ~/.ssh/{{ $personalKey }}.pub
+    IdentitiesOnly yes
+
+# Over Index org
+Host github-overindex
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/{{ $overindexKey }}.pub
     IdentitiesOnly yes
 
 {{- end }}
 
 # ============================================================
-# Homelab -- Network Infrastructure (10.0.0.0/24)
+# Homelab — Network Infrastructure (10.0.0.0/24)
 # ============================================================
 Host canaveral
     HostName 10.0.0.1
     User admin
-    # Cloud Gateway Max - main router/firewall
+    IdentityFile ~/.ssh/{{ $homelabKey }}.pub
+    IdentitiesOnly yes
 
 # ============================================================
-# Homelab -- Servers VLAN (10.0.10.0/24)
+# Homelab — Servers VLAN (10.0.10.0/24)
 # ============================================================
 Host voyager1
     HostName 10.0.10.3
     User eigyn
-    # Primary Pihole DNS (LXC CT 100)
+    IdentityFile ~/.ssh/{{ $homelabKey }}.pub
+    IdentitiesOnly yes
 
 Host voyager2
     HostName 10.0.10.4
     User eigyn
-    # Secondary Pihole DNS (LXC CT 101)
+    IdentityFile ~/.ssh/{{ $homelabKey }}.pub
+    IdentitiesOnly yes
 
 Host pioneer
     HostName 10.0.10.5
     User eigyn
-    # Proxmox hypervisor (bare metal)
+    IdentityFile ~/.ssh/{{ $homelabKey }}.pub
+    IdentitiesOnly yes
 
 Host discovery
     HostName 10.0.10.6
     User eigyn
-    # Docker/Portainer (LXC/VM)
+    IdentityFile ~/.ssh/{{ $homelabKey }}.pub
+    IdentitiesOnly yes
 
 Host hubble
     HostName 10.0.10.7
     User root
-    # Home Assistant (VM)
+    IdentityFile ~/.ssh/{{ $homelabKey }}.pub
+    IdentitiesOnly yes
 
 Host curiosity
     HostName 10.0.10.8
     User eigyn
-    # Ubuntu compute workloads (VM 103)
+    IdentityFile ~/.ssh/{{ $homelabKey }}.pub
+    IdentitiesOnly yes
+
+Host enterprise
+    HostName 10.0.10.9
+    User eigyn
+    IdentityFile ~/.ssh/{{ $homelabKey }}.pub
+    IdentitiesOnly yes
 
 Host galileo
-    HostName 10.0.10.9
-    User root
-    # Reserved - future expansion
-
-Host juno
     HostName 10.0.10.10
     User root
-    # Reserved - future expansion
+    IdentityFile ~/.ssh/{{ $homelabKey }}.pub
+    IdentitiesOnly yes
+
+Host juno
+    HostName 10.0.10.11
+    User root
+    IdentityFile ~/.ssh/{{ $homelabKey }}.pub
+    IdentitiesOnly yes
 
 # ============================================================
-# Homelab -- Storage VLAN (10.0.20.0/24)
+# Homelab — Storage VLAN (10.0.20.0/24)
 # ============================================================
 Host skylab
     HostName 10.0.20.2
     User jaredconnor
-    # Synology NAS DS920+
+    IdentityFile ~/.ssh/{{ $homelabKey }}.pub
+    IdentitiesOnly yes
 
 Host mir
     HostName 10.0.20.3
     User root
-    # Backup Pihole (Docker on NAS)
+    IdentityFile ~/.ssh/{{ $homelabKey }}.pub
+    IdentitiesOnly yes
 
 # ============================================================
-# Homelab -- Trusted VLAN (10.0.40.0/24)
+# Homelab — Trusted VLAN (10.0.40.0/24)
 # ============================================================
 Host apollo
     HostName 10.0.40.5
     User jaredconnor
-    # Mac Studio - primary workstation
+    IdentityFile ~/.ssh/{{ $homelabKey }}.pub
+    IdentitiesOnly yes
 
 Host perseverance
     HostName 10.0.40.6
     User jaredconnor
-    # MacBook - mobile workstation
+    IdentityFile ~/.ssh/{{ $homelabKey }}.pub
+    IdentitiesOnly yes
 
 {{- if .work }}
 
 # ============================================================
 # Work-specific hosts (Empyrean VPN bastions, etc.)
 # ============================================================
-# Add work bastion hosts here. Only materializes on Emp-JConnor.
+# Add work bastion hosts here. Only materializes on work machines.
 
 {{- end }}

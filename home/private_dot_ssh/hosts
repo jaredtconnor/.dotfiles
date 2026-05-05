@@ -1,4 +1,4 @@
-# Hosts to distribute SSH keys to (one per line).
+# Hosts to distribute the admin SSH key to (one per line).
 # Names must match entries in ~/.ssh/config.
 
 # Network infrastructure
@@ -11,9 +11,7 @@ pioneer
 discovery
 hubble
 curiosity
+enterprise
 
 # Storage VLAN
 skylab
-
-# Trusted VLAN
-perseverance

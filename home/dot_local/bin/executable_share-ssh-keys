@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 #
-# Distribute SSH public keys to homelab hosts defined in ~/.ssh/config.
-# Reads hosts from ~/.ssh/hosts (one per line) or falls back to a
-# built-in list derived from the SSH config.
+# Distribute the jared-homelab-admin public key to homelab hosts.
+#
+# The public key is fetched from 1Password if not already on disk.
+# Private keys never leave 1Password — only the .pub file is used.
 #
 # Usage:
-#   share-ssh-keys                  # distribute default key to all hosts
-#   share-ssh-keys id_ed25519_alt   # distribute a specific key
+#   share-ssh-keys                  # distribute admin key to all hosts
 #   share-ssh-keys --list           # show which hosts would be targeted
+#   share-ssh-keys --fetch-only     # fetch public key from 1Password, don't distribute
 
 set -uo pipefail
 
@@ -20,17 +21,21 @@ info()  { printf "${GREEN}%s${NC}\n" "$*"; }
 warn()  { printf "${YELLOW}%s${NC}\n" "$*"; }
 fail()  { printf "${RED}%s${NC}\n" "$*"; }
 
+PUBKEY="$HOME/.ssh/jared-homelab-admin.pub"
+OP_REF="op://Personal/jared-homelab-admin/public key"
+
 HOSTS_FILE="$HOME/.ssh/hosts"
 
 DEFAULT_HOSTS=(
+    canaveral
     voyager1
     voyager2
     pioneer
     discovery
     hubble
     curiosity
+    enterprise
     skylab
-    perseverance
 )
 
 load_hosts() {
@@ -49,52 +54,56 @@ load_hosts() {
     printf '%s\n' "${DEFAULT_HOSTS[@]}"
 }
 
+fetch_pubkey() {
+    if [[ -f "$PUBKEY" ]]; then
+        info "Public key already on disk: $PUBKEY"
+        return 0
+    fi
+
+    if ! command -v op &>/dev/null; then
+        fail "1Password CLI (op) not found."
+        fail "Install: brew install 1password-cli"
+        fail "Or manually save the public key to $PUBKEY"
+        return 1
+    fi
+
+    warn "Fetching public key from 1Password..."
+    if op read "$OP_REF" > "$PUBKEY" 2>/dev/null; then
+        chmod 644 "$PUBKEY"
+        info "Saved to $PUBKEY"
+    else
+        fail "Failed to read public key from 1Password."
+        fail "Make sure the item 'jared-homelab-admin' exists in your Personal vault."
+        return 1
+    fi
+}
+
 if [[ "${1:-}" == "--list" ]]; then
-    echo "Hosts that will receive keys:"
+    echo "Hosts that will receive the admin public key:"
     while IFS= read -r h; do
         echo "  $h"
     done < <(load_hosts)
     echo ""
-    echo "Override by creating $HOSTS_FILE (one host per line)."
+    echo "Override by editing $HOSTS_FILE (one host per line)."
     exit 0
 fi
 
-KEY_NAME="${1:-id_ed25519}"
-KEY_PATH="$HOME/.ssh/$KEY_NAME"
-
-echo ""
-info "=== SSH Key Distribution ==="
-echo ""
-
-if [[ ! -d "$HOME/.ssh" ]]; then
-    warn "Creating ~/.ssh directory..."
-    mkdir -p "$HOME/.ssh"
-    chmod 700 "$HOME/.ssh"
+if [[ "${1:-}" == "--fetch-only" ]]; then
+    fetch_pubkey
+    exit $?
 fi
 
-if [[ -f "$KEY_PATH" ]]; then
-    info "Using existing key: $KEY_PATH"
-else
-    warn "No key found at $KEY_PATH -- generating..."
-    read -rp "Email for key comment (enter for default): " email
-    email="${email:-$(whoami)@$(hostname -s)}"
-    ssh-keygen -t ed25519 -C "$email" -f "$KEY_PATH"
-    [[ $? -eq 0 ]] || { fail "Key generation failed"; exit 1; }
-fi
+echo ""
+info "=== SSH Admin Key Distribution ==="
+echo ""
+
+fetch_pubkey || exit 1
 
 echo ""
 info "Public key:"
-cat "${KEY_PATH}.pub"
+cat "$PUBKEY"
 echo ""
 
-eval "$(ssh-agent -s)" > /dev/null 2>&1
-if [[ "$(uname -s)" == "Darwin" ]]; then
-    ssh-add --apple-use-keychain "$KEY_PATH" 2>/dev/null || ssh-add "$KEY_PATH"
-else
-    ssh-add "$KEY_PATH" 2>/dev/null || true
-fi
-
-echo ""
 info "=== Distributing to hosts ==="
 echo ""
 
@@ -118,7 +127,7 @@ while IFS= read -r host; do
         continue
     fi
 
-    if ssh-copy-id -i "${KEY_PATH}.pub" "$host" 2>/dev/null; then
+    if ssh-copy-id -i "$PUBKEY" "$host" 2>/dev/null; then
         info "done"
         SUCCESS+=("$host")
     else
