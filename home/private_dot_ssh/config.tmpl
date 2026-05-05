@@ -85,6 +85,16 @@ Host github-overindex
 {{- end }}
 
 # ============================================================
+# Forgejo
+# ============================================================
+Host git.jcdev.io
+    HostName git.jcdev.io
+    User git
+    Port 222
+    IdentityFile ~/.ssh/{{ $homelabKey }}.pub
+    IdentitiesOnly yes
+
+# ============================================================
 # Homelab — Network Infrastructure (10.0.0.0/24)
 # ============================================================
 Host canaveral
