@@ -43,7 +43,7 @@ AppData
 
 {{/*
     Skills and agents arrive via chezmoi-external into
-    ~/.local/share/chezmoi-skills-personal and (on work) -work.
+    ~/.local/share/skills and (on work) ~/.local/share/chezmoi-skills-work.
     The run_after_symlink-ai-mirror.sh script flat-links them into
     ~/.claude and ~/.cursor. No source-tree gating needed here.
 

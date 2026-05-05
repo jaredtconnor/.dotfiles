@@ -58,12 +58,12 @@
 # ~/.claude and ~/.cursor.
 # -----------------------------------------------------------------------------
 {{- if .work }}
-[".local/share/chezmoi-skills-personal"]
+[".local/share/skills"]
     type = "git-repo"
     url = "ssh://git@git.jcdev.io:222/eigyn/skills.git"
     refreshPeriod = "168h"
 {{- else }}
-[".local/share/chezmoi-skills-personal"]
+[".local/share/skills"]
     type = "git-repo"
     url = "ssh://git@git.jcdev.io:222/eigyn/skills.git"
     refreshPeriod = "168h"
