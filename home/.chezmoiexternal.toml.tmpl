@@ -53,19 +53,19 @@
     refreshPeriod = "720h"
 
 # -----------------------------------------------------------------------------
-# AI skills / agents — personal repo always, work repo only on work hostname.
+# AI tooling — personal repo always, work repo only on work hostname.
 # Cloned to staging paths; run_after_symlink-ai-mirror.sh flat-links into
-# ~/.claude and ~/.cursor.
+# agent runtime directories.
 # -----------------------------------------------------------------------------
 {{- if .work }}
-[".local/share/skills"]
+[".agent-tooling"]
     type = "git-repo"
-    url = "ssh://git@git.jcdev.io:222/eigyn/skills.git"
+    url = "ssh://git@git.jcdev.io:222/eigyn/agent-tooling.git"
     refreshPeriod = "168h"
 {{- else }}
-[".local/share/skills"]
+[".agent-tooling"]
     type = "git-repo"
-    url = "ssh://git@git.jcdev.io:222/eigyn/skills.git"
+    url = "ssh://git@git.jcdev.io:222/eigyn/agent-tooling.git"
     refreshPeriod = "168h"
 {{- end }}
 

@@ -1,15 +1,15 @@
 ---
 name: port-skill
-description: Safely copy or move a skill between the personal and work skills repos with a scrub/review gate to prevent leaking work-internal content. Use when a skill written in one repo should also exist in the other.
+description: Safely copy or move a skill between the reusable agent-tooling repo and the work overlay with a scrub/review gate to prevent leaking work-internal content. Use when a skill written in one repo should also exist in the other.
 ---
 # port-skill
 
-Moves or copies one skill between `skills-personal` and `skills-work`, pausing for a human review that the content is safe to cross the boundary.
+Moves or copies one skill between `agent-tooling` and the work overlay, pausing for a human review that the content is safe to cross the boundary.
 
 ## When to invoke
 
-- Built a skill in `skills-work` that is generic enough for `skills-personal`.
-- Built a skill in `skills-personal` and want it on the work machine too.
+- Built a skill in the work overlay that is generic enough for `agent-tooling`.
+- Built a skill in `agent-tooling` and want it on the work machine too.
 - Want to duplicate (not move) so both repos carry their own copy.
 
 ## Inputs
@@ -22,10 +22,10 @@ Moves or copies one skill between `skills-personal` and `skills-work`, pausing f
 
 Both are staged by chezmoi-external:
 
-- Personal: `~/.local/share/chezmoi-skills-personal`
+- Reusable: `~/.agent-tooling`
 - Work: `~/.local/share/chezmoi-skills-work`
 
-The flat-linker at `~/.claude/skills/<skill>` points into one of these staging paths.
+The flat-linker at `~/.claude/skills/<skill>` points into one of these source paths.
 
 ## Procedure
 

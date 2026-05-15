@@ -49,10 +49,10 @@ install.sh / install.ps1
   └── chezmoi init --apply --source ~/.dotfiles
         ├── run_once: Brewfile (macOS) / Linux packages
         ├── run_once: mise install
-        ├── Externals: oh-my-zsh, zgenom, tmux plugins, skills repos
+        ├── Externals: oh-my-zsh, zgenom, tmux plugins, agent tooling repos
         ├── Templates: git config, SSH, .env, chezmoi.toml
         ├── Managed files: shell, editors, terminals, tools
-        └── run_after: AI skills mirror symlinks
+        └── run_after: AI tooling projection symlinks
 ```
 
 ### Hostname-Gated Identity
@@ -105,16 +105,16 @@ Defined in `.chezmoiexternal.toml.tmpl`. Auto-refreshed weekly on `chezmoi apply
 | zgenom | `~/.zgenom` |
 | tmux-sensible, tmux-resurrect, tmux-continuum, tmux-fzf-url, vim-tmux-navigator | `~/.tmux/plugins/` |
 | NvChad starter | `~/.config/nvchad-nvim` |
-| skills-personal.git | `~/.local/share/chezmoi-skills-personal` |
+| agent-tooling.git | `~/.agent-tooling` |
 | skills-work.git (work only) | `~/.local/share/chezmoi-skills-work` |
 
 Force-refresh: `chezmoi apply --refresh-externals`
 
-### AI Skills Split
+### AI Tooling Split
 
-Skills and agents live in separate repos (`skills-personal.git`, `skills-work.git`), pulled via chezmoi externals. A post-apply script (`run_after_symlink-ai-mirror.sh`) flat-symlinks them into `~/.claude/skills/`, `~/.claude/agents/`, `~/.cursor/skills/`, and `~/.cursor/agents/`.
+Reusable AI tooling lives in `agent-tooling.git`, pulled via chezmoi into `~/.agent-tooling`. Work-only overlays remain in a separate work repo. A post-apply script (`run_after_symlink-ai-mirror.sh`) flat-symlinks skills, agents, commands, and hooks into Claude, Cursor, Codex, and `.agents` runtime paths.
 
-Commands, hooks, `settings.json`, and ccstatusline live directly in this repo under `home/dot_claude/` and `home/dot_config/ccstatusline/`.
+Machine-specific AI settings and ccstatusline config live directly in this repo under `home/dot_claude/` and `home/dot_config/ccstatusline/`.
 
 ## Common Commands
 
@@ -154,14 +154,14 @@ cd ~/.dotfiles
 |---|---|---|
 | `apollo` (Mac Studio) | `false` | Personal primary |
 | `perseverance` (MacBook) | `false` | Personal mobile |
-| Work laptop | `true` | Gets work skills external |
+| Work laptop | `true` | Gets work AI tooling overlay |
 | Linux VMs | `false` | Dev/homelab |
 | Windows gaming box | `false` | Add last |
 
 ## Design Decisions
 
 1. **Hostname-only gating.** No `includeIf gitdir:` blocks. Identity is keyed on machine, not repo location.
-2. **Two skills repos.** `skills-personal.git` everywhere, `skills-work.git` only on work. Prevents accidental work-internal leakage.
+2. **Reusable tooling plus work overlay.** `agent-tooling.git` is installed everywhere, with a work-only overlay repo on work machines. This keeps public/personal assets separate from work-internal content.
 3. **VS Code as difftool/mergetool.** Git uses `code --wait --diff` and `code --wait --merge`. Delta handles terminal diffs with the Visual Studio Dark+ theme.
 4. **Karabiner excluded.** Managed manually outside chezmoi due to its TypeScript build pipeline.
 5. **Secrets deferred.** `.env` has zero-valued exports. 1Password `op` reads are a follow-up.
@@ -176,15 +176,15 @@ Just SSH access to GitHub and the bootstrap script. Everything else is automated
 curl -fsSL https://raw.githubusercontent.com/jaredtconnor/.dotfiles/main/install.sh | bash
 
 # chezmoi will prompt for work = true/false on first init.
-# Externals (oh-my-zsh, tmux plugins, skills repos) clone automatically.
+# Externals (oh-my-zsh, tmux plugins, agent tooling repos) clone automatically.
 # Homebrew installs via run_once script on macOS.
 # Linux packages install via run_once script.
 # mise installs tool versions via run_once script.
 ```
 
 Prerequisite repos (already created):
-- [`jaredtconnor/skills-personal`](https://github.com/jaredtconnor/skills-personal) -- AI skills and agents
-- Work skills repo is managed separately via work GitHub account
+- `ssh://git@git.jcdev.io:222/eigyn/agent-tooling.git` -- reusable AI tooling
+- Work AI tooling overlay is managed separately via work GitHub account
 
 ## Migration History
 

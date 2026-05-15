@@ -1,18 +1,29 @@
 #!/usr/bin/env bash
 {{/*
-    Flat-symlinks skills and agents from cloned external repos into
-    ~/.claude and ~/.cursor. Runs after every `chezmoi apply` but only
-    touches the filesystem when symlinks are missing or stale.
+    Flat-symlinks reusable AI tooling from cloned external repos into agent
+    runtime directories. Runs after every `chezmoi apply` but only touches the
+    filesystem when symlinks are missing or stale.
 */}}
 
 set -euo pipefail
+shopt -s nullglob globstar
 
 CLAUDE_SKILLS="$HOME/.claude/skills"
 CLAUDE_AGENTS="$HOME/.claude/agents"
+CLAUDE_COMMANDS="$HOME/.claude/commands"
+CLAUDE_HOOKS="$HOME/.claude/hooks"
 CURSOR_SKILLS="$HOME/.cursor/skills"
 CURSOR_AGENTS="$HOME/.cursor/agents"
+CODEX_SKILLS="$HOME/.codex/skills"
+DOTAGENTS_SKILLS="$HOME/.agents/skills"
+DOTAGENTS_AGENTS="$HOME/.agents/agents"
+DOTAGENTS_COMMANDS="$HOME/.agents/commands"
+DOTAGENTS_HOOKS="$HOME/.agents/hooks"
 
-mkdir -p "$CLAUDE_SKILLS" "$CLAUDE_AGENTS" "$CURSOR_SKILLS" "$CURSOR_AGENTS"
+mkdir -p \
+    "$CLAUDE_SKILLS" "$CLAUDE_AGENTS" "$CLAUDE_COMMANDS" "$CLAUDE_HOOKS" \
+    "$CURSOR_SKILLS" "$CURSOR_AGENTS" "$CODEX_SKILLS" \
+    "$DOTAGENTS_SKILLS" "$DOTAGENTS_AGENTS" "$DOTAGENTS_COMMANDS" "$DOTAGENTS_HOOKS"
 
 CHANGED=0
 
@@ -29,28 +40,49 @@ link_from() {
     local root="$1"
     [ -d "$root" ] || return 0
 
-    if [ -d "$root/skills" ]; then
-        for skill in "$root/skills"/*/; do
-            [ -d "$skill" ] || continue
+    local skill_file skill name agent_file command hook
+
+    for skill_file in "$root"/skills/**/SKILL.md; do
+        [ -f "$skill_file" ] || continue
+        skill=$(dirname "$skill_file")
+        name=$(basename "$skill")
+        ensure_link "$skill" "$CLAUDE_SKILLS/$name"
+        ensure_link "$skill" "$CURSOR_SKILLS/$name"
+        ensure_link "$skill" "$CODEX_SKILLS/$name"
+        ensure_link "$skill" "$DOTAGENTS_SKILLS/$name"
+    done
+
+    for agent_file in "$root"/agents/**/*.md; do
+        [ -f "$agent_file" ] || continue
+        [ "$(basename "$agent_file")" = "README.md" ] && continue
+        name=$(basename "$agent_file")
+        ensure_link "$agent_file" "$CLAUDE_AGENTS/$name"
+        ensure_link "$agent_file" "$CURSOR_AGENTS/$name"
+        ensure_link "$agent_file" "$DOTAGENTS_AGENTS/$name"
+    done
+
+    if [ -d "$root/commands" ]; then
+        for command in "$root"/commands/*.md; do
+            [ -f "$command" ] || continue
             local name
-            name=$(basename "$skill")
-            ensure_link "${skill%/}" "$CLAUDE_SKILLS/$name"
-            ensure_link "${skill%/}" "$CURSOR_SKILLS/$name"
+            name=$(basename "$command")
+            ensure_link "$command" "$CLAUDE_COMMANDS/$name"
+            ensure_link "$command" "$DOTAGENTS_COMMANDS/$name"
         done
     fi
 
-    if [ -d "$root/agents" ]; then
-        for agent in "$root/agents"/*/; do
-            [ -d "$agent" ] || continue
+    if [ -d "$root/hooks" ]; then
+        for hook in "$root"/hooks/*; do
+            [ -f "$hook" ] || continue
             local name
-            name=$(basename "$agent")
-            ensure_link "${agent%/}" "$CLAUDE_AGENTS/$name"
-            ensure_link "${agent%/}" "$CURSOR_AGENTS/$name"
+            name=$(basename "$hook")
+            ensure_link "$hook" "$CLAUDE_HOOKS/$name"
+            ensure_link "$hook" "$DOTAGENTS_HOOKS/$name"
         done
     fi
 }
 
-link_from "$HOME/.local/share/skills"
+link_from "$HOME/.agent-tooling"
 
 {{ if .work -}}
 link_from "$HOME/.local/share/chezmoi-skills-work"
