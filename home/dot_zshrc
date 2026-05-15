@@ -44,7 +44,6 @@ if ! zgenom saved; then
     zgenom load denolfe/zsh-prepend
     zgenom ohmyzsh plugins/zoxide
     zgenom load reegnz/jq-zsh-plugin
-    zgenom load ntnyq/omz-plugin-pnpm
     zgenom load zsh-users/zsh-autosuggestions
     zgenom load zsh-users/zsh-completions
     zgenom load zsh-users/zsh-syntax-highlighting
@@ -210,3 +209,7 @@ fi
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#)*=0=01;31'
 zstyle ':completion:*:kill:*' command 'ps -u $USER -o pid,%cpu,tty,cputime,cmd'
+
+# Auto-rehash so newly-installed binaries on $PATH (e.g. after `chezmoi apply`)
+# are found without having to run `rehash` or open a new shell.
+zstyle ':completion:*' rehash true
