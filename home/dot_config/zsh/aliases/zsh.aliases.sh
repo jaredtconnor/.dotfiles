@@ -37,6 +37,10 @@ alias mv='mv -i'
 # History search function
 hs() { history | grep -i "$1"; }
 
+# Pi (default: no skills to reduce clutter)
+alias pi='command pi --no-skills'
+alias pi-skills='command pi'
+
 # Code editor
 alias ca='code -a'
 
