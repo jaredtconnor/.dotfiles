@@ -53,6 +53,14 @@
     refreshPeriod = "720h"
 
 # -----------------------------------------------------------------------------
+# Tool-specific agent runtimes
+# -----------------------------------------------------------------------------
+[".pi/agent"]
+    type = "git-repo"
+    url = "ssh://git@git.jcdev.io:222/eigyn/pi-agent-setup.git"
+    refreshPeriod = "168h"
+
+# -----------------------------------------------------------------------------
 # AI tooling — personal repo always, work repo only on work hostname.
 # Cloned to staging paths; run_after_symlink-ai-mirror.sh flat-links into
 # agent runtime directories.

@@ -105,6 +105,7 @@ Defined in `.chezmoiexternal.toml.tmpl`. Auto-refreshed weekly on `chezmoi apply
 | zgenom | `~/.zgenom` |
 | tmux-sensible, tmux-resurrect, tmux-continuum, tmux-fzf-url, vim-tmux-navigator | `~/.tmux/plugins/` |
 | NvChad starter | `~/.config/nvchad-nvim` |
+| pi-agent-setup.git | `~/.pi/agent` |
 | agent-tooling.git | `~/.agent-tooling` |
 | skills-work.git (work only) | `~/.local/share/chezmoi-skills-work` |
 
@@ -183,6 +184,7 @@ curl -fsSL https://raw.githubusercontent.com/jaredtconnor/.dotfiles/main/install
 ```
 
 Prerequisite repos (already created):
+- `ssh://git@git.jcdev.io:222/eigyn/pi-agent-setup.git` -- Pi-specific agent runtime setup
 - `ssh://git@git.jcdev.io:222/eigyn/agent-tooling.git` -- reusable AI tooling
 - Work AI tooling overlay is managed separately via work GitHub account
 
