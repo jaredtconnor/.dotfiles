@@ -83,10 +83,7 @@ link_from() {
 }
 
 link_from "$HOME/.agent-tooling"
-
-{{ if .work -}}
-link_from "$HOME/.local/share/chezmoi-skills-work"
-{{- end }}
+link_from "$HOME/.skills-work"
 
 if [[ "$CHANGED" -gt 0 ]]; then
     echo "AI skills/agents mirror refreshed"

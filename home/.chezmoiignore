@@ -37,14 +37,9 @@ AppData
 # Editor variants not currently used
 .config/lunarvim
 
-{{- if not .work }}
-# Work GitHub key only needed on work machines
-.ssh/jared-github-work.pub
-{{- end }}
-
 {{/*
     Skills and agents arrive via chezmoi-external into
-    ~/.local/share/skills and (on work) ~/.local/share/chezmoi-skills-work.
+    ~/.agent-tooling and ~/.skills-work.
     The run_after_symlink-ai-mirror.sh script flat-links them into
     ~/.claude and ~/.cursor. No source-tree gating needed here.
 

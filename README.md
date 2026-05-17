@@ -107,13 +107,13 @@ Defined in `.chezmoiexternal.toml.tmpl`. Auto-refreshed weekly on `chezmoi apply
 | NvChad starter | `~/.config/nvchad-nvim` |
 | pi-agent-setup.git | `~/.pi/agent` |
 | agent-tooling.git | `~/.agent-tooling` |
-| skills-work.git (work only) | `~/.local/share/chezmoi-skills-work` |
+| skills-work.git | `~/.skills-work` |
 
 Force-refresh: `chezmoi apply --refresh-externals`
 
 ### AI Tooling Split
 
-Reusable AI tooling lives in `agent-tooling.git`, pulled via chezmoi into `~/.agent-tooling`. Work-only overlays remain in a separate work repo. A post-apply script (`run_after_symlink-ai-mirror.sh`) flat-symlinks skills, agents, commands, and hooks into Claude, Cursor, Codex, and `.agents` runtime paths.
+Reusable AI tooling lives in `agent-tooling.git`, pulled via chezmoi into `~/.agent-tooling`. Work overlays live in the separate `~/.skills-work` repo. A post-apply script (`run_after_symlink-ai-mirror.sh`) flat-symlinks skills, agents, commands, and hooks into Claude, Cursor, Codex, and `.agents` runtime paths.
 
 Machine-specific AI settings and ccstatusline config live directly in this repo under `home/dot_claude/` and `home/dot_config/ccstatusline/`.
 

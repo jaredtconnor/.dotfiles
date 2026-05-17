@@ -61,9 +61,8 @@
     refreshPeriod = "168h"
 
 # -----------------------------------------------------------------------------
-# AI tooling — personal repo always, work repo only on work hostname.
-# Cloned to staging paths; run_after_symlink-ai-mirror.sh flat-links into
-# agent runtime directories.
+# AI tooling. Repos keep their natural checkout paths; the mirror script
+# flat-links reusable pieces into agent runtime directories.
 # -----------------------------------------------------------------------------
 {{- if .work }}
 [".agent-tooling"]
@@ -77,9 +76,7 @@
     refreshPeriod = "168h"
 {{- end }}
 
-{{ if .work -}}
-[".local/share/chezmoi-skills-work"]
+[".skills-work"]
     type = "git-repo"
-    url = "git@github.com:empjconnor/skills.git"
+    url = "git@github.com-work:empjconnor/skills.git"
     refreshPeriod = "168h"
-{{- end }}

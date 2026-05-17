@@ -45,6 +45,13 @@ Host github.com
     IdentityFile ~/.ssh/{{ $workKey }}.pub
     IdentitiesOnly yes
 
+# Explicit work alias for repos that should never use a personal GitHub key
+Host github.com-work
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/{{ $workKey }}.pub
+    IdentitiesOnly yes
+
 # Personal repos on work machine (used by chezmoi externals)
 Host github.com-personal
     HostName github.com
@@ -73,6 +80,13 @@ Host github.com-personal
     HostName github.com
     User git
     IdentityFile ~/.ssh/{{ $personalKey }}.pub
+    IdentitiesOnly yes
+
+# Work GitHub account from personal machines
+Host github.com-work
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/{{ $workKey }}.pub
     IdentitiesOnly yes
 
 # Over Index org
