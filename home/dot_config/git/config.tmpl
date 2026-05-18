@@ -96,6 +96,7 @@
 # ---------------------------------------------------------------------
 # Delta (pager / diff highlighter)
 # ---------------------------------------------------------------------
+{{- if lookPath "delta" }}
 [pager]
     diff = delta
     log = delta
@@ -115,6 +116,7 @@
 
 [interactive]
     diffFilter = delta --color-only
+{{- end }}
 
 [filter "lfs"]
     required = true
@@ -208,8 +210,13 @@
     authors = shortlog -s -n -e --all --no-merges
 
     # --- fzf-powered staging ---
+{{- if lookPath "delta" }}
     fzau = !git ls-files -m --exclude-standard | fzf -m --print0 --preview-window down,90% --preview \"git diff $@ -- {-1} | delta\" | xargs -0 -o -t git add -p
     fza = !git ls-files -m -o --exclude-standard | fzf -m --print0 --preview-window down,90% --preview \"git diff $@ -- {-1} | delta\" | xargs -0 -o -t git add -p
+{{- else }}
+    fzau = !git ls-files -m --exclude-standard | fzf -m --print0 --preview-window down,90% --preview \"git diff --color=always $@ -- {-1}\" | xargs -0 -o -t git add -p
+    fza = !git ls-files -m -o --exclude-standard | fzf -m --print0 --preview-window down,90% --preview \"git diff --color=always $@ -- {-1}\" | xargs -0 -o -t git add -p
+{{- end }}
 
     # --- misc ---
     tags = tag

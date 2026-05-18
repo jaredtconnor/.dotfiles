@@ -5,7 +5,8 @@
       1. Admin identity (jared-homelab-admin): lives in 1Password,
          used from workstations to reach any homelab host.
       2. External identities (jared-github-personal, jared-github-overindex,
-         jared-github-work): also in 1Password, scoped per org/account.
+         jared-github-work, jared-forgejo-eigyn): also in 1Password,
+         scoped per org/account.
       3. Service identities: per-job keys that live on-disk on the source
          server. Not managed here — they never leave their host.
 
@@ -21,6 +22,7 @@
 {{- $overindexKey := "jared-github-overindex" -}}
 {{- $workKey := "jared-github-work" -}}
 {{- $homelabKey := "jared-homelab-admin" -}}
+{{- $forgejoKey := "jared-forgejo-eigyn" -}}
 
 # ============================================================
 # 1Password SSH agent
@@ -31,6 +33,10 @@ Host *
 {{- else if eq .chezmoi.os "linux" }}
 Host *
     IdentityAgent ~/.1password/agent.sock
+{{- else if eq .chezmoi.os "windows" }}
+Host *
+    # Disable the built-in Windows ssh-agent service so 1Password owns this pipe.
+    IdentityAgent //./pipe/openssh-ssh-agent
 {{- end }}
 
 # ============================================================
@@ -51,6 +57,13 @@ Host github.com-work
     User git
     IdentityFile ~/.ssh/{{ $workKey }}.pub
     IdentitiesOnly yes
+
+# Azure DevOps
+Host vs-ssh.visualstudio.com
+  HostName vs-ssh.visualstudio.com
+  User git
+  IdentityFile ~/.ssh/id_rsa_ado
+  IdentitiesOnly yes
 
 # Personal repos on work machine (used by chezmoi externals)
 Host github.com-personal
@@ -105,7 +118,7 @@ Host git.jcdev.io
     HostName git.jcdev.io
     User git
     Port 222
-    IdentityFile ~/.ssh/{{ $homelabKey }}.pub
+    IdentityFile ~/.ssh/{{ $forgejoKey }}.pub
     IdentitiesOnly yes
 
 # ============================================================

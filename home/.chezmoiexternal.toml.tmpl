@@ -64,19 +64,19 @@
 # AI tooling. Repos keep their natural checkout paths; the mirror script
 # flat-links reusable pieces into agent runtime directories.
 # -----------------------------------------------------------------------------
-{{- if .work }}
 [".agent-tooling"]
     type = "git-repo"
     url = "ssh://git@git.jcdev.io:222/eigyn/agent-tooling.git"
     refreshPeriod = "168h"
-{{- else }}
-[".agent-tooling"]
-    type = "git-repo"
-    url = "ssh://git@git.jcdev.io:222/eigyn/agent-tooling.git"
-    refreshPeriod = "168h"
-{{- end }}
 
+[".skills-personal"]
+    type = "git-repo"
+    url = "git@github.com-personal:jaredtconnor/skills-personal.git"
+    refreshPeriod = "168h"
+
+{{ if .work -}}
 [".skills-work"]
     type = "git-repo"
     url = "git@github.com-work:empjconnor/skills.git"
     refreshPeriod = "168h"
+{{- end }}

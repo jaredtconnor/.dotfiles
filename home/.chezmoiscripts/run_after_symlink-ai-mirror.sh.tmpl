@@ -82,8 +82,13 @@ link_from() {
     fi
 }
 
+link_from "$HOME/.pi/agent"
 link_from "$HOME/.agent-tooling"
+link_from "$HOME/.skills-personal"
+
+{{ if .work -}}
 link_from "$HOME/.skills-work"
+{{- end }}
 
 if [[ "$CHANGED" -gt 0 ]]; then
     echo "AI skills/agents mirror refreshed"
