@@ -33,6 +33,7 @@
     ],
     "defaultMode": "acceptEdits"
   },
+  "model": "opus[1m]",
   "statusLine": {
     "type": "command",
     "command": "bunx -y ccstatusline@latest",
@@ -41,5 +42,7 @@
   "enabledPlugins": {
     "skill-creator@claude-plugins-official": true
   },
-  "voiceEnabled": false
+  "editorMode": "vim",
+  "voiceEnabled": false,
+  "effortLevel": "high"
 }
