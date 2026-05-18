@@ -14,7 +14,11 @@ export LINEAR_API_KEY="{{ onepasswordRead "op://Personal/Linear/API Key" }}"
 export OPENROUTER_API_KEY="{{ onepasswordRead "op://Personal/OpenRouter/API Key" }}"
 export FORGEJO_API_KEY="{{ onepasswordRead "op://Personal/Forgejo/API Key" }}"
 export READWISE_API_KEY="{{ onepasswordRead "op://Personal/Readwise/API Key" }}"
+{{ if .work -}}
+export CURSOR_API_KEY="{{ onepasswordRead "op://Empyrean/Cursor/API Key" }}"
+{{ else -}}
 export CURSOR_API_KEY="{{ onepasswordRead "op://Personal/Cursor/API Key" }}"
+{{- end }}
 
 {{ if .work -}}
 # Work secrets — populate against the Work vault once migrated.
