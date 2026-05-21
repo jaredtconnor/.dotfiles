@@ -389,7 +389,7 @@
   // ============================================================
   "editor.lineNumbers": "relative",
   "editor.fontFamily": "'Berkley Mono', 'JetBrainsMono Nerd Font', 'RobotoMono Nerd Font', Menlo, Monaco, 'Courier New', monospace",
-  "editor.fontSize": 13,
+  "editor.fontSize": 12,
   "editor.tabSize": 2,
   "editor.codeLens": true,
   "editor.codeLensFontSize": 10,

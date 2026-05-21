@@ -26,7 +26,7 @@ end
 
 -- Font
 config.font = wezterm.font('Berkeley Mono')
-config.font_size = is_linux() and 12 or 15
+config.font_size = 12
 
 -- Window appearance
 config.window_background_opacity = 0.97
