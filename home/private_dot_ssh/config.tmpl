@@ -30,7 +30,15 @@
 {{- if eq .chezmoi.os "darwin" }}
 Host *
     IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+
+# Trusted hop hosts may use the workstation's 1Password SSH agent for
+# interactive admin sessions to other homelab hosts.
+Host discovery apollo perseverance
+    ForwardAgent yes
 {{- else if eq .chezmoi.os "linux" }}
+Match exec "test -S ${SSH_AUTH_SOCK:-/dev/null}"
+    IdentityAgent SSH_AUTH_SOCK
+
 Host *
     IdentityAgent ~/.1password/agent.sock
 {{- else if eq .chezmoi.os "windows" }}

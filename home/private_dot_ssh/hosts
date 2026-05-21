@@ -15,3 +15,7 @@ enterprise
 
 # Storage VLAN
 skylab
+
+# Trusted VLAN
+apollo
+perseverance

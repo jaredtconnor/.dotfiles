@@ -111,7 +111,9 @@ SUCCESS=()
 FAILED=()
 SKIPPED=()
 
-while IFS= read -r host; do
+mapfile -t TARGET_HOSTS < <(load_hosts)
+
+for host in "${TARGET_HOSTS[@]}"; do
     printf "${YELLOW}%-20s${NC} " "$host"
 
     resolved=$(ssh -G "$host" 2>/dev/null | awk '/^hostname /{print $2}')
@@ -127,14 +129,20 @@ while IFS= read -r host; do
         continue
     fi
 
-    if ssh-copy-id -i "$PUBKEY" "$host" 2>/dev/null; then
+    if ssh -o BatchMode=yes -o ConnectTimeout=5 "$host" true > /dev/null 2>&1; then
+        info "already authorized"
+        SUCCESS+=("$host")
+        continue
+    fi
+
+    if ssh-copy-id -f -i "$PUBKEY" -o ConnectTimeout=5 "$host"; then
         info "done"
         SUCCESS+=("$host")
     else
         fail "failed"
         FAILED+=("$host")
     fi
-done < <(load_hosts)
+done
 
 echo ""
 info "=== Summary ==="
