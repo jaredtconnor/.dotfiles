@@ -221,7 +221,7 @@
     // ----------------------------------------------
     "terminal": {
         "blinking": "off",
-        "font_family": "JetBrains Mono",
+        "font_family": "JetBrainsMono Nerd Font Mono",
         "font_size": 12,
         "line_height": {
             "custom": 1.5
