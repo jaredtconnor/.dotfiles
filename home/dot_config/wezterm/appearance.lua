@@ -13,8 +13,16 @@ function module.is_dark()
   return true
 end
 
+-- Custom themes registered into config.color_schemes
+function module.get_color_schemes()
+  return {
+    ["Cyberdream"] = require("themes.cyberdream"),
+  }
+end
+
 function module.get_color_scheme()
-  return module.is_dark() and "Tokyo Night" or "Tokyo Night Day"
+  -- Cyberdream ships dark-only; fall back to a bundled light scheme in light mode.
+  return module.is_dark() and "Cyberdream" or "Tokyo Night Day"
 end
 
 function module.get_cursor_color()

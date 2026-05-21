@@ -17,12 +17,9 @@ local is_windows = function()
   return wezterm.target_triple:find("windows") ~= nil
 end
 
--- Color scheme
-if appearance.is_dark() then
-  config.color_scheme = "Tokyo Night"
-else
-  config.color_scheme = "Tokyo Night Day"
-end
+-- Color scheme (custom themes registered via appearance module; see themes/)
+config.color_schemes = appearance.get_color_schemes()
+config.color_scheme = appearance.get_color_scheme()
 
 -- Font
 config.font = wezterm.font("Berkeley Mono")
@@ -46,6 +43,9 @@ config.window_frame = {
   font = wezterm.font({ family = "Berkeley Mono", weight = "Bold" }),
   font_size = is_linux() and 9 or 11,
 }
+
+-- Hide tab bar when only one tab is open (keeps native title bar + window buttons)
+config.hide_tab_bar_if_only_one_tab = true
 
 -- Status bar: show workspace list in right status
 wezterm.on("update-status", function(window, _)
