@@ -16,11 +16,11 @@
 dir="${1:-$HOME}"
 
 if open -Ra "Ghostty" 2>/dev/null; then
-  open -a "Ghostty" "$dir"
-  sleep 0.5
-  osascript -e 'tell application "System Events" to tell process "Ghostty" to keystroke "claude\n"'
+    open -a "Ghostty" "$dir"
+    sleep 0.5
+    osascript -e 'tell application "System Events" to tell process "Ghostty" to keystroke "claude\n"'
 else
-  osascript -e "tell application \"Terminal\"
+    osascript -e "tell application \"Terminal\"
     do script \"cd ${dir} && claude\"
     activate
   end tell"

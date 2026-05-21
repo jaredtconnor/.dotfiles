@@ -15,9 +15,9 @@
 DOTFILES_DIR="$(chezmoi source-path 2>/dev/null || echo "$HOME/.dotfiles")"
 
 if command -v cursor &>/dev/null; then
-  cursor "$DOTFILES_DIR"
+    cursor "$DOTFILES_DIR"
 elif command -v code &>/dev/null; then
-  code "$DOTFILES_DIR"
+    code "$DOTFILES_DIR"
 else
-  open "$DOTFILES_DIR"
+    open "$DOTFILES_DIR"
 fi

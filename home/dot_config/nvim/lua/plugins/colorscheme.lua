@@ -21,7 +21,6 @@ return {
     },
   },
 
-
   -- Tokyo Night with transparent background
   {
     "folke/tokyonight.nvim",
@@ -37,10 +36,20 @@ return {
         floats = "transparent",
       },
       sidebars = {
-        "qf", "help", "vista_kind", "terminal", "packer",
+        "qf",
+        "help",
+        "vista_kind",
+        "terminal",
+        "packer",
         "snacks_layout_box", -- Critical for snacks.nvim explorer transparency
-        "NvimTree", "NeoTree", "BufferLine", "TelescopePrompt",
-        "Lazy", "Mason", "LspInfo", "Trouble"
+        "NvimTree",
+        "NeoTree",
+        "BufferLine",
+        "TelescopePrompt",
+        "Lazy",
+        "Mason",
+        "LspInfo",
+        "Trouble",
       },
       day_brightness = 0.3,
       hide_inactive_statusline = false,

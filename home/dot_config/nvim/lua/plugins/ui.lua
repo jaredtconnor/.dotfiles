@@ -6,7 +6,7 @@ return {
         cmdline_popup = {
           border = {
             style = "none",
-            padding = { 2, 3 }
+            padding = { 2, 3 },
           },
           filter_options = {},
           winhighlight = "NormalFloat:NormalFloat,FloatBorder:FloatBorder",
@@ -42,7 +42,6 @@ return {
   },
   {
     "nvim-lualine/lualine.nvim",
-    opts = {
-    },
+    opts = {},
   },
 }

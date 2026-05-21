@@ -11,9 +11,12 @@ DOTFILES_DIR="$HOME/.dotfiles"
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-info()  { printf '\033[1;34m=> %s\033[0m\n' "$*"; }
-warn()  { printf '\033[1;33m=> %s\033[0m\n' "$*"; }
-fail()  { printf '\033[1;31m=> %s\033[0m\n' "$*"; exit 1; }
+info() { printf '\033[1;34m=> %s\033[0m\n' "$*"; }
+warn() { printf '\033[1;33m=> %s\033[0m\n' "$*"; }
+fail() {
+    printf '\033[1;31m=> %s\033[0m\n' "$*"
+    exit 1
+}
 
 command_exists() { command -v "$1" &>/dev/null; }
 
@@ -23,9 +26,9 @@ command_exists() { command -v "$1" &>/dev/null; }
 detect_os() {
     case "$(uname -s)" in
         Darwin*) echo "darwin" ;;
-        Linux*)  echo "linux"  ;;
-        MINGW*|MSYS*|CYGWIN*) echo "windows" ;;
-        *)       fail "Unsupported OS: $(uname -s)" ;;
+        Linux*) echo "linux" ;;
+        MINGW* | MSYS* | CYGWIN*) echo "windows" ;;
+        *) fail "Unsupported OS: $(uname -s)" ;;
     esac
 }
 
@@ -49,8 +52,8 @@ if [[ "$OS" == "darwin" ]]; then
     fi
 
     BREW_NEEDED=()
-    command_exists git     || BREW_NEEDED+=(git)
-    command_exists curl    || BREW_NEEDED+=(curl)
+    command_exists git || BREW_NEEDED+=(git)
+    command_exists curl || BREW_NEEDED+=(curl)
     command_exists chezmoi || BREW_NEEDED+=(chezmoi)
 
     if [[ ${#BREW_NEEDED[@]} -gt 0 ]]; then
@@ -94,7 +97,7 @@ remove_dotbot_symlink() {
         local link_dest
         link_dest="$(readlink "$target" 2>/dev/null || true)"
         case "$link_dest" in
-            */.dotfiles-legacy-*|*/.dotfiles/dotbot/*|*/.dotfiles/shell/*|*/.dotfiles/tools/*|*/.dotfiles/editor/*|*/.dotfiles/terminal/*|*/.dotfiles/env/*|*/.dotfiles/ssh/*|*/.dotfiles/languages/*)
+            */.dotfiles-legacy-* | */.dotfiles/dotbot/* | */.dotfiles/shell/* | */.dotfiles/tools/* | */.dotfiles/editor/* | */.dotfiles/terminal/* | */.dotfiles/env/* | */.dotfiles/ssh/* | */.dotfiles/languages/*)
                 info "Removing Dotbot symlink: $target -> $link_dest"
                 rm -f "$target"
                 ;;
@@ -110,8 +113,8 @@ if is_dotbot_repo; then
     info "Dotbot installation detected -- removing conflicting symlinks..."
 
     for f in .zshrc .bashrc .bash_profile .secrets .secrets.ps1 .sharecredentials \
-             .gitconfig .gitconfig-work .gitconfig-personal \
-             .tmux.conf .gitmux.conf .prettierrc.js .asdfrc; do
+        .gitconfig .gitconfig-work .gitconfig-personal \
+        .tmux.conf .gitmux.conf .prettierrc.js .asdfrc; do
         remove_dotbot_symlink "$HOME/$f"
     done
 
@@ -133,8 +136,8 @@ if is_dotbot_repo; then
     done
 
     for d in nvim LazyVim fish mise starship.toml sesh alacritty wezterm kitty ghostty \
-             sketchybar aerospace karabiner raycast/scripts powershell git/githooks \
-             Code/User ccstatusline zed; do
+        sketchybar aerospace karabiner raycast/scripts powershell git/githooks \
+        Code/User ccstatusline zed; do
         [[ -L "$HOME/.config/$d" ]] && remove_dotbot_symlink "$HOME/.config/$d"
     done
 
@@ -163,8 +166,8 @@ if [[ -d "$DOTFILES_DIR/.git" ]]; then
     fi
 else
     info "Cloning $REPO to $DOTFILES_DIR..."
-    git clone "git@github.com:${REPO}.git" "$DOTFILES_DIR" 2>/dev/null \
-        || git clone "https://github.com/${REPO}.git" "$DOTFILES_DIR"
+    git clone "git@github.com:${REPO}.git" "$DOTFILES_DIR" 2>/dev/null ||
+        git clone "https://github.com/${REPO}.git" "$DOTFILES_DIR"
 fi
 
 info "Running chezmoi init --apply..."

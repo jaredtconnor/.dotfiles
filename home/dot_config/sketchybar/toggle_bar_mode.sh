@@ -12,6 +12,6 @@ else
     NEW_MODE="compact"
 fi
 
-echo "$NEW_MODE" > "$MODE_FILE"
+echo "$NEW_MODE" >"$MODE_FILE"
 
 sketchybar --reload

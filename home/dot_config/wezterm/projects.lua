@@ -1,4 +1,4 @@
-local wezterm = require('wezterm')
+local wezterm = require("wezterm")
 local module = {}
 
 local function is_windows()
@@ -14,24 +14,24 @@ end
 
 local function project_dirs()
   local search_patterns = {
-    'code/*',
-    'Code/*',
-    'Code/zendesk/*',
-    'Projects/*',
-    'dev/*',
-    'development/*',
-    'work/*',
-    'repos/*',
-    'repositories/*',
+    "code/*",
+    "Code/*",
+    "Code/zendesk/*",
+    "Projects/*",
+    "dev/*",
+    "development/*",
+    "work/*",
+    "repos/*",
+    "repositories/*",
   }
 
   if is_windows() then
-    table.insert(search_patterns, 'Git/*')
+    table.insert(search_patterns, "Git/*")
   end
 
   local projects = {
     h(),
-    h(is_windows() and '.dotfiles' or 'dotfiles'),
+    h(is_windows() and ".dotfiles" or "dotfiles"),
   }
 
   for _, pattern in ipairs(search_patterns) do
@@ -45,7 +45,7 @@ local function project_dirs()
   end
 
   if is_windows() then
-    for _, drive_pattern in ipairs({ 'C:/Git/*', 'C:/repos/*', 'C:/dev/*' }) do
+    for _, drive_pattern in ipairs({ "C:/Git/*", "C:/repos/*", "C:/dev/*" }) do
       local success, results = pcall(wezterm.glob, drive_pattern)
       if success then
         for _, project_path in ipairs(results) do
@@ -88,15 +88,16 @@ end
 
 function module.switch_by_id(id, window, pane)
   local success, workspaces = pcall(wezterm.mux.get_workspace_names)
-  if not success then return end
+  if not success then
+    return
+  end
 
   local workspace = workspaces[id]
-  if not workspace then return end
+  if not workspace then
+    return
+  end
 
-  window:perform_action(
-    wezterm.action.SwitchToWorkspace { name = workspace },
-    pane
-  )
+  window:perform_action(wezterm.action.SwitchToWorkspace({ name = workspace }), pane)
 end
 
 function module.choose_project()
@@ -105,21 +106,24 @@ function module.choose_project()
     table.insert(choices, { label = value })
   end
 
-  return wezterm.action.InputSelector {
+  return wezterm.action.InputSelector({
     title = "Workspaces",
     choices = choices,
     fuzzy = true,
     action = wezterm.action_callback(function(child_window, child_pane, id, label)
       if label then
-        child_window:perform_action(wezterm.action.SwitchToWorkspace {
-          name = label:match("([^/\\]+)$"),
-          spawn = {
-            cwd = label,
-          },
-        }, child_pane)
+        child_window:perform_action(
+          wezterm.action.SwitchToWorkspace({
+            name = label:match("([^/\\]+)$"),
+            spawn = {
+              cwd = label,
+            },
+          }),
+          child_pane
+        )
       end
     end),
-  }
+  })
 end
 
 function module.get_project_dirs()

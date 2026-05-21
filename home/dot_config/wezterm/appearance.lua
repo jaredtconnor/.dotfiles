@@ -1,4 +1,4 @@
-local wezterm = require('wezterm')
+local wezterm = require("wezterm")
 local module = {}
 
 function module.is_dark()
@@ -14,11 +14,11 @@ function module.is_dark()
 end
 
 function module.get_color_scheme()
-  return module.is_dark() and 'Tokyo Night' or 'Tokyo Night Day'
+  return module.is_dark() and "Tokyo Night" or "Tokyo Night Day"
 end
 
 function module.get_cursor_color()
-  return module.is_dark() and '#bb9af7' or '#7aa2f7'
+  return module.is_dark() and "#bb9af7" or "#7aa2f7"
 end
 
 function module.get_acrylic_opacity()
@@ -32,15 +32,15 @@ end
 function module.get_acrylic_colors()
   if module.is_dark() then
     return {
-      background = '#1a1b26',
-      foreground = '#c0caf5',
-      cursor = '#bb9af7',
+      background = "#1a1b26",
+      foreground = "#c0caf5",
+      cursor = "#bb9af7",
     }
   else
     return {
-      background = '#d5d6db',
-      foreground = '#1f2937',
-      cursor = '#7aa2f7',
+      background = "#d5d6db",
+      foreground = "#1f2937",
+      cursor = "#7aa2f7",
     }
   end
 end

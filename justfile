@@ -96,3 +96,23 @@ doctor-all:
 # Distribute SSH keys to all hosts
 share-keys KEY="id_ed25519":
     @share-ssh-keys {{ KEY }}
+
+# Format lua + shell files (stylua + shfmt)
+format:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    stylua .
+    sh_files=$(git ls-files '*.sh' '*.bash')
+    if [[ -n "$sh_files" ]]; then
+      shfmt -i 4 -ci -w $sh_files
+    fi
+
+# Check formatting without modifying files (exits non-zero on drift)
+format-check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    stylua --check .
+    sh_files=$(git ls-files '*.sh' '*.bash')
+    if [[ -n "$sh_files" ]]; then
+      shfmt -i 4 -ci -d $sh_files
+    fi

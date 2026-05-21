@@ -1,4 +1,3 @@
 return {
-	cmd =
-    { "svelteserver", "--stdio" }
+  cmd = { "svelteserver", "--stdio" },
 }

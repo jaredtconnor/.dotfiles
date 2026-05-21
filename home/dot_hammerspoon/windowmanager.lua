@@ -1,5 +1,5 @@
 hs.window.animationDuration = 0
-hs.grid.setGrid('12x12')
+hs.grid.setGrid("12x12")
 hs.grid.MARGINX = 0
 hs.grid.MARGINY = 0
 
@@ -9,7 +9,7 @@ local chainResetInterval = 1.5 -- seconds
 local lastSeenChain = nil
 local lastSeenWindow = nil
 local lastSeenAt = nil
-local chain = (function(gridPositions)
+local chain = function(gridPositions)
   local cycleLength = #gridPositions
   local sequenceNumber = 1
 
@@ -18,11 +18,7 @@ local chain = (function(gridPositions)
     local id = win:id()
     local now = hs.timer.secondsSinceEpoch()
 
-    if
-      lastSeenChain ~= gridPositions or
-      lastSeenAt < now - chainResetInterval or
-      lastSeenWindow ~= id
-    then
+    if lastSeenChain ~= gridPositions or lastSeenAt < now - chainResetInterval or lastSeenWindow ~= id then
       sequenceNumber = 1
       lastSeenChain = gridPositions
     end
@@ -32,13 +28,13 @@ local chain = (function(gridPositions)
     hs.grid.set(win, gridPositions[sequenceNumber], win:screen())
     sequenceNumber = sequenceNumber % cycleLength + 1
   end
-end)
+end
 
 -- Cycle through side-by-side positions for 2 more recent windows
 local lastSeenSideBySide = nil
 local lastSeenWindowSideBySide = nil
 local lastSeenAtSideBySide = nil
-local chainSideBySide = (function(gridPositions)
+local chainSideBySide = function(gridPositions)
   local cycleLength = #gridPositions
   local sequenceNumber = 1
 
@@ -51,9 +47,9 @@ local chainSideBySide = (function(gridPositions)
     local now = hs.timer.secondsSinceEpoch()
 
     if
-      lastSeenSideBySide ~= gridPositions or
-      lastSeenAtSideBySide < now - chainResetInterval or
-      lastSeenWindowSideBySide ~= id
+      lastSeenSideBySide ~= gridPositions
+      or lastSeenAtSideBySide < now - chainResetInterval
+      or lastSeenWindowSideBySide ~= id
     then
       sequenceNumber = 1
       lastSeenSideBySide = gridPositions
@@ -67,26 +63,26 @@ local chainSideBySide = (function(gridPositions)
     end
     sequenceNumber = sequenceNumber % cycleLength + 1
   end
-end)
+end
 
 local grid = {
 
-  left66 = '0,0 8x12',
-  left60 = '0,0 7x12',
-  left50 = '0,0 6x12',
-  left40 = '0,0 5x12',
-  left33 = '0,0 4x12',
+  left66 = "0,0 8x12",
+  left60 = "0,0 7x12",
+  left50 = "0,0 6x12",
+  left40 = "0,0 5x12",
+  left33 = "0,0 4x12",
 
-  right66 = '4,0 8x12',
-  right60 = '5,0 7x12',
-  right50 = '6,0 6x12',
-  right40 = '7,0 5x12',
-  right33 = '8,0 4x12',
+  right66 = "4,0 8x12",
+  right60 = "5,0 7x12",
+  right50 = "6,0 6x12",
+  right40 = "7,0 5x12",
+  right33 = "8,0 4x12",
 
-  full = '0,0 12x12',
-  centeredBig = '0.5,0.5 11x11',
-  centeredMedium = '2,1 8x10',
-  centeredSmall = '2.5,1.5 7x9'
+  full = "0,0 12x12",
+  centeredBig = "0.5,0.5 11x11",
+  centeredMedium = "2,1 8x10",
+  centeredSmall = "2.5,1.5 7x9",
 }
 
 local leftSideBySideGrid = {
@@ -113,10 +109,10 @@ function moveToNextScreen()
 end
 
 -- Binds
-hs.hotkey.bind(hyperCmd, 'q', chain({ grid.left60, grid.left50, grid.left40, grid.left33, grid.left66 }))
-hs.hotkey.bind(hyper, 'w', chain({ grid.full, grid.centeredBig, grid.centeredMedium, grid.centeredSmall }))
-hs.hotkey.bind(hyperCmd, 'e', chain({ grid.right40, grid.right50, grid.right60, grid.right66, grid.right33 }))
-hs.hotkey.bind(hyper, 'tab', moveToNextScreen)
+hs.hotkey.bind(hyperCmd, "q", chain({ grid.left60, grid.left50, grid.left40, grid.left33, grid.left66 }))
+hs.hotkey.bind(hyper, "w", chain({ grid.full, grid.centeredBig, grid.centeredMedium, grid.centeredSmall }))
+hs.hotkey.bind(hyperCmd, "e", chain({ grid.right40, grid.right50, grid.right60, grid.right66, grid.right33 }))
+hs.hotkey.bind(hyper, "tab", moveToNextScreen)
 
-hs.hotkey.bind(hyper, 'q', chainSideBySide(leftSideBySideGrid))
-hs.hotkey.bind(hyper, 'e', chainSideBySide(rightSideBySideGrid))
+hs.hotkey.bind(hyper, "q", chainSideBySide(leftSideBySideGrid))
+hs.hotkey.bind(hyper, "e", chainSideBySide(rightSideBySideGrid))

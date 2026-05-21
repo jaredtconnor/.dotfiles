@@ -15,9 +15,9 @@
 DOTFILES_DIR="$(chezmoi source-path 2>/dev/null || echo "$HOME/.dotfiles")"
 
 if open -Ra "Ghostty" 2>/dev/null; then
-  open -a "Ghostty" "$DOTFILES_DIR"
+    open -a "Ghostty" "$DOTFILES_DIR"
 else
-  osascript -e "tell application \"Terminal\"
+    osascript -e "tell application \"Terminal\"
     do script \"cd $DOTFILES_DIR\"
     activate
   end tell"
