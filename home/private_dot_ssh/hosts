@@ -12,9 +12,12 @@ discovery
 hubble
 curiosity
 enterprise
+galileo
+juno
 
 # Storage VLAN
 skylab
+mir
 
 # Trusted VLAN
 apollo

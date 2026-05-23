@@ -9,6 +9,7 @@
 #   share-ssh-keys                  # distribute admin key to all hosts
 #   share-ssh-keys --list           # show which hosts would be targeted
 #   share-ssh-keys --fetch-only     # fetch public key from 1Password, don't distribute
+#   share-ssh-keys --refresh-key    # re-fetch public key from 1Password, then distribute
 
 set -uo pipefail
 
@@ -35,7 +36,12 @@ DEFAULT_HOSTS=(
     hubble
     curiosity
     enterprise
+    galileo
+    juno
     skylab
+    mir
+    apollo
+    perseverance
 )
 
 load_hosts() {
@@ -55,8 +61,11 @@ load_hosts() {
 }
 
 fetch_pubkey() {
-    if [[ -f "$PUBKEY" ]]; then
+    local refresh="${1:-false}"
+
+    if [[ -f "$PUBKEY" && "$refresh" != "true" ]]; then
         info "Public key already on disk: $PUBKEY"
+        info "No 1Password access needed. Use --refresh-key to fetch it again."
         return 0
     fi
 
@@ -68,10 +77,20 @@ fetch_pubkey() {
     fi
 
     warn "Fetching public key from 1Password..."
-    if op read "$OP_REF" > "$PUBKEY" 2>/dev/null; then
+    local tmp
+    tmp="$(mktemp "${PUBKEY}.XXXXXX")"
+    if op read --no-newline "$OP_REF" > "$tmp" 2>/dev/null; then
+        printf '\n' >> "$tmp"
+        if ! ssh-keygen -l -f "$tmp" >/dev/null 2>&1; then
+            rm -f "$tmp"
+            fail "1Password returned something that is not an SSH public key."
+            return 1
+        fi
+        mv "$tmp" "$PUBKEY"
         chmod 644 "$PUBKEY"
         info "Saved to $PUBKEY"
     else
+        rm -f "$tmp"
         fail "Failed to read public key from 1Password."
         fail "Make sure the item 'jared-homelab-admin' exists in your Personal vault."
         return 1
@@ -89,15 +108,24 @@ if [[ "${1:-}" == "--list" ]]; then
 fi
 
 if [[ "${1:-}" == "--fetch-only" ]]; then
-    fetch_pubkey
+    fetch_pubkey false
     exit $?
+fi
+
+REFRESH_KEY=false
+if [[ "${1:-}" == "--refresh-key" ]]; then
+    REFRESH_KEY=true
+elif [[ -n "${1:-}" ]]; then
+    fail "Unknown option: $1"
+    fail "Usage: share-ssh-keys [--list|--fetch-only|--refresh-key]"
+    exit 2
 fi
 
 echo ""
 info "=== SSH Admin Key Distribution ==="
 echo ""
 
-fetch_pubkey || exit 1
+fetch_pubkey "$REFRESH_KEY" || exit 1
 
 echo ""
 info "Public key:"

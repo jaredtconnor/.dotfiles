@@ -80,7 +80,7 @@ TIMEFMT="%U user %S system %P cpu %*Es total"
 # Per-machine local overrides
 test -f ~/.zshrc.local && source ~/.zshrc.local
 
-# Secrets (rendered by chezmoi from private_dot_env.tmpl)
+# Secrets (created once by chezmoi from 1Password)
 test -f ~/.env && source ~/.env
 
 # Load functions (sourced — not symlinked to PATH)

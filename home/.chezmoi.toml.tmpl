@@ -18,6 +18,10 @@ sourceDir = {{ joinPath .chezmoi.homeDir ".dotfiles" | quote }}
     pager = "delta"
 {{ end }}
 
+[onepassword]
+    mode = "account"
+    prompt = false
+
 [data]
     work = {{ $work }}
     personal_email = "jaredconnor@fastmail.com"

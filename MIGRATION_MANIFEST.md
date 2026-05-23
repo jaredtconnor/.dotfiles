@@ -118,7 +118,7 @@ Legend:
 
 | Dotbot source | Chezmoi target | Notes |
 |---|---|---|
-| `env/.secrets` | `home/private_dot_env.tmpl` | **T**, **P**, drafted (zero-valued; 1Password migration later) |
+| `env/.secrets` | `home/.chezmoiscripts/run_after_create-env-from-1password.sh.tmpl` | **T**, **P** creates `~/.env` once from 1Password, then leaves it unmanaged |
 | `env/.secrets.ps1` | `home/dot_config/powershell/secrets.ps1.tmpl` | **T** Windows-only; plaintext today, 1Password later |
 
 ## Install / build scripts
@@ -180,8 +180,8 @@ Already mapped in `home/.chezmoiexternal.toml.tmpl`:
 - [x] AI tooling copied: claude/settings.json, commands (27), hooks (9), ccstatusline, cursor rules (54)
 - [x] `run_once_before_install-brewfile.sh.tmpl` (Homebrew bundle wrapper) + Brewfile
 - [x] `run_once_after_mise-setup.sh` (mise install runner)
-- [ ] SSH key material secrets strategy (age vs 1Password) — separate follow-up
-- [ ] 1Password `op` reads in private_dot_env.tmpl — separate follow-up
+- [x] SSH key material secrets strategy — human keys in 1Password, unattended service keys on source hosts
+- [x] 1Password `op` reads for `~/.env` — guarded create-once script instead of managed template
 - [ ] `skills-personal.git` repo creation + rename on GitHub
 - [ ] `skills-work.git` repo creation
 - [ ] Dry-run: `chezmoi init --apply=false` against throwaway destination

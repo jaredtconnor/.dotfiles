@@ -80,7 +80,7 @@ home/
   .chezmoiexternal.toml.tmpl            # git clones replacing old submodules
   .chezmoiignore                        # OS-gated paths (macOS/Windows/Linux)
   .chezmoiscripts/                      # one-shot + post-apply scripts
-  private_dot_env.tmpl                  # -> ~/.env (0600 perms)
+  .chezmoiscripts/run_after_create-env-from-1password.sh.tmpl  # creates ~/.env once
   private_dot_ssh/config.tmpl           # -> ~/.ssh/config (0600 perms)
   dot_config/git/config.tmpl            # -> ~/.config/git/config
   dot_zshrc                             # -> ~/.zshrc

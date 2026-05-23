@@ -8,7 +8,8 @@
          jared-github-work, jared-forgejo-eigyn): also in 1Password,
          scoped per org/account.
       3. Service identities: per-job keys that live on-disk on the source
-         server. Not managed here — they never leave their host.
+         server. Not managed here — they never leave their host. Use these
+         for headless agents and other unattended jobs.
 
     The 1Password SSH agent serves private keys; public key .pub files
     on disk are just hints so the agent knows which key to offer
@@ -25,16 +26,19 @@
 {{- $forgejoKey := "jared-forgejo-eigyn" -}}
 
 # ============================================================
+# Local machine overrides
+# ============================================================
+# Use ~/.ssh/config.local.d/*.conf for machine-local or service identity
+# overrides. Put these before managed Host blocks so a headless agent can
+# set IdentityAgent none and point at its own on-disk service key.
+Include ~/.ssh/config.local.d/*.conf
+
+# ============================================================
 # 1Password SSH agent
 # ============================================================
 {{- if eq .chezmoi.os "darwin" }}
 Host *
     IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
-
-# Trusted hop hosts may use the workstation's 1Password SSH agent for
-# interactive admin sessions to other homelab hosts.
-Host discovery apollo perseverance
-    ForwardAgent yes
 {{- else if eq .chezmoi.os "linux" }}
 Match exec "test -S ${SSH_AUTH_SOCK:-/dev/null}"
     IdentityAgent SSH_AUTH_SOCK
@@ -46,6 +50,30 @@ Host *
     # Disable the built-in Windows ssh-agent service so 1Password owns this pipe.
     IdentityAgent //./pipe/openssh-ssh-agent
 {{- end }}
+
+# Agent forwarding is intentionally opt-in. Use these aliases only for
+# interactive admin sessions where the next hop needs your workstation's
+# 1Password-backed SSH agent.
+Host discovery-hop
+    HostName 10.0.10.6
+    User eigyn
+    IdentityFile ~/.ssh/{{ $homelabKey }}.pub
+    IdentitiesOnly yes
+    ForwardAgent yes
+
+Host apollo-hop
+    HostName 10.0.40.5
+    User jaredconnor
+    IdentityFile ~/.ssh/{{ $homelabKey }}.pub
+    IdentitiesOnly yes
+    ForwardAgent yes
+
+Host perseverance-hop
+    HostName 10.0.40.6
+    User jaredconnor
+    IdentityFile ~/.ssh/{{ $homelabKey }}.pub
+    IdentitiesOnly yes
+    ForwardAgent yes
 
 # ============================================================
 # GitHub identities
