@@ -37,8 +37,17 @@ alias mv='mv -i'
 # History search function
 hs() { history | grep -i "$1"; }
 
-# Pi (default: no skills to reduce clutter)
-alias pi='command pi --no-skills'
+# Pi (default: no skills to reduce clutter, but keep management subcommands working)
+pi() {
+    case "$1" in
+        install|remove|uninstall|update|list|config)
+            command pi "$@"
+            ;;
+        *)
+            command pi --no-skills "$@"
+            ;;
+    esac
+}
 alias pi-skills='command pi'
 
 # Code editor

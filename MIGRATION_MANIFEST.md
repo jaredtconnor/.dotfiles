@@ -101,9 +101,9 @@ Legend:
 | `tools/ai/hooks/*` | `home/dot_claude/hooks/executable_*` | Main repo. **X** |
 | `tools/ai/ccstatusline/settings.json` | `home/dot_config/ccstatusline/settings.json` | Main repo. |
 | `tools/ai/cursor/rules/*.mdc` | `home/dot_cursor/rules/*.mdc` | Main repo. |
-| `tools/ai/skills/*` | → `skills-personal.git:skills/*` | New repo. Flat-linked by `run_after_symlink-ai-mirror.sh`. |
-| `tools/ai/agents/*` | → `skills-personal.git:agents/*` | Same. |
-| `tools/ai/.pre-commit-config.yaml`, `pyproject.toml`, `uv.lock`, `scripts/`, `tests/`, `docs/` | → `skills-personal.git:` top level | Keep inside the skills repo; they're tooling for that repo. |
+| `tools/ai/skills/*` | → `agent-tooling.git:skills/*` | Canonical reusable tooling repo. Flat-linked by `run_after_symlink-ai-mirror.sh`. |
+| `tools/ai/agents/*` | → `agent-tooling.git:agents/*` | Same. |
+| `tools/ai/.pre-commit-config.yaml`, `pyproject.toml`, `uv.lock`, `scripts/`, `tests/`, `docs/` | → `agent-tooling.git:` top level | Keep inside the agent tooling repo; they're tooling for that repo. |
 
 ## SSH
 
@@ -147,7 +147,7 @@ Already mapped in `home/.chezmoiexternal.toml.tmpl`:
 | `tmux-plugins/tmux-fzf-url` | `.tmux/plugins/tmux-fzf-url` |
 | `tmux-plugins/vim-tmux-navigator` | `.tmux/plugins/vim-tmux-navigator` |
 | `dotbot`, `dotbot-plugins/dotbot-asdf` | — retired |
-| `tools/ai` (= skills.git) | → rename to `skills-personal.git`; external pulls it |
+| `tools/ai` (= skills.git) | → rename to `agent-tooling.git`; external pulls it |
 
 ## Counts
 
@@ -182,7 +182,7 @@ Already mapped in `home/.chezmoiexternal.toml.tmpl`:
 - [x] `run_once_after_mise-setup.sh` (mise install runner)
 - [x] SSH key material secrets strategy — human keys in 1Password, unattended service keys on source hosts
 - [x] 1Password `op` reads for `~/.env` — guarded create-once script instead of managed template
-- [ ] `skills-personal.git` repo creation + rename on GitHub
+- [ ] `agent-tooling.git` repo creation + rename on Forgejo
 - [ ] `skills-work.git` repo creation
 - [ ] Dry-run: `chezmoi init --apply=false` against throwaway destination
 - [ ] Full apply on personal Mac with dotbot still in place
