@@ -2,6 +2,64 @@
     Ignore rules are target paths (e.g. .config/foo, not dot_config/foo).
     Templates evaluated at every `chezmoi apply`.
 */}}
+{{- $server := false -}}
+{{- if hasKey . "server" -}}
+{{-   $server = .server -}}
+{{- end -}}
+
+{{- if $server }}
+# Server profile: keep infrastructure hosts intentionally small.
+# Managed surface should stay close to SSH + Git basics.
+.chezmoiscripts/**
+.agent-tooling/**
+.agents/**
+.claude/**
+.codex/**
+.cursor/**
+.oh-my-zsh/**
+.pi/**
+.skills-work/**
+.tmux/**
+.zgenom/**
+.bash_profile
+.bashrc
+.gitmux.conf
+.prettierrc.js
+.tmux.conf
+.zprofile
+.zshenv
+.zshrc
+.config/1Password/**
+.config/Code/**
+.config/Cursor/**
+.config/LazyVim/**
+.config/aerospace/**
+.config/alacritty/**
+.config/ccstatusline/**
+.config/espanso/**
+.config/fish/**
+.config/ghostty/**
+.config/homebrew/**
+.config/kitty/**
+.config/lunarvim/**
+.config/mise/**
+.config/nvchad-nvim/**
+.config/nvim/**
+.config/powershell/**
+.config/raycast/**
+.config/sesh/**
+.config/sketchybar/**
+.config/starship.toml
+.config/wezterm/**
+.config/zed/**
+.config/zsh/**
+.hammerspoon/**
+.local/**
+.ssh/jared-*.pub
+AppData/**
+Library/**
+windows-nvim-link.ps1
+{{- end }}
 
 {{- if ne .chezmoi.os "darwin" }}
 # macOS-only tools (karabiner dropped from scope per migration decision)

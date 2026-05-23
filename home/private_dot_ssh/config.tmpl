@@ -24,6 +24,10 @@
 {{- $workKey := "jared-github-work" -}}
 {{- $homelabKey := "jared-homelab-admin" -}}
 {{- $forgejoKey := "jared-forgejo-eigyn" -}}
+{{- $server := false -}}
+{{- if hasKey . "server" -}}
+{{-   $server = .server -}}
+{{- end -}}
 
 # ============================================================
 # Local machine overrides
@@ -33,6 +37,75 @@
 # set IdentityAgent none and point at its own on-disk service key.
 Include ~/.ssh/config.local.d/*.conf
 
+{{ if $server -}}
+# ============================================================
+# Server-safe aliases
+# ============================================================
+# Headless infrastructure hosts do not have 1Password. Keep this file to host
+# names, users, and ports only; machine-local service keys belong in
+# ~/.ssh/config.local.d/*.conf.
+Host git.jcdev.io
+    HostName git.jcdev.io
+    User git
+    Port 222
+
+Host canaveral
+    HostName 10.0.0.1
+    User admin
+
+Host voyager1
+    HostName 10.0.10.3
+    User eigyn
+
+Host voyager2
+    HostName 10.0.10.4
+    User eigyn
+
+Host pioneer
+    HostName 10.0.10.5
+    User eigyn
+
+Host discovery
+    HostName 10.0.10.6
+    User eigyn
+
+Host hubble
+    HostName 10.0.10.7
+    User root
+
+Host curiosity
+    HostName 10.0.10.8
+    User eigyn
+
+Host enterprise
+    HostName 10.0.10.9
+    User eigyn
+
+Host galileo
+    HostName 10.0.10.10
+    User root
+
+Host juno
+    HostName 10.0.10.11
+    User root
+
+Host skylab
+    HostName 10.0.20.2
+    User jaredconnor
+
+Host mir
+    HostName 10.0.20.3
+    User root
+
+Host apollo
+    HostName 10.0.40.5
+    User jaredconnor
+
+Host perseverance
+    HostName 10.0.40.6
+    User jaredconnor
+
+{{ else -}}
 # ============================================================
 # 1Password SSH agent
 # ============================================================
@@ -260,4 +333,5 @@ Host perseverance
 # ============================================================
 # Add work bastion hosts here. Only materializes on work machines.
 
+{{- end }}
 {{- end }}

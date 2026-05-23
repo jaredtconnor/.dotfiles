@@ -2,10 +2,15 @@
     External clones. Replaces the git submodules used by dotbot.
     All refresh weekly except NvChad (monthly — rarely changes).
 */}}
+{{- $server := false -}}
+{{- if hasKey . "server" -}}
+{{-   $server = .server -}}
+{{- end -}}
 
 # -----------------------------------------------------------------------------
 # ZSH frameworks
 # -----------------------------------------------------------------------------
+{{ if not $server -}}
 [".oh-my-zsh"]
     type = "git-repo"
     url = "https://github.com/ohmyzsh/ohmyzsh.git"
@@ -74,4 +79,8 @@
     type = "git-repo"
     url = "git@github.com-work:empjconnor/skills.git"
     refreshPeriod = "168h"
+{{- end }}
+{{- else -}}
+# Server profile intentionally has no externals. Proxmox and storage hosts only
+# receive the minimal managed files from this repo.
 {{- end }}

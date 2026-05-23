@@ -1,5 +1,17 @@
 {{- $work := false -}}
-{{- if (env "CHEZMOI_WORK") -}}
+{{- $serverHostnames := list "pioneer" "pve" "skylab" -}}
+{{- $server := false -}}
+{{- if (env "CHEZMOI_SERVER") -}}
+{{-   $server = true -}}
+{{- else if has .chezmoi.hostname $serverHostnames -}}
+{{-   $server = true -}}
+{{- else if hasKey . "server" -}}
+{{-   $server = .server -}}
+{{- end -}}
+
+{{- if $server -}}
+{{-   $work = false -}}
+{{- else if (env "CHEZMOI_WORK") -}}
 {{-   $work = true -}}
 {{- else if eq .chezmoi.hostname "Emp-JConnor" -}}
 {{-   $work = true -}}
@@ -23,6 +35,7 @@ sourceDir = {{ joinPath .chezmoi.homeDir ".dotfiles" | quote }}
     prompt = false
 
 [data]
+    server = {{ $server }}
     work = {{ $work }}
     personal_email = "jaredconnor@fastmail.com"
     work_email = "jared.connor@empyreansolutions.com"

@@ -19,7 +19,7 @@ cd $HOME\.dotfiles; .\install.ps1
 
 The bootstrap script handles everything: installs chezmoi, removes any conflicting Dotbot symlinks from a previous setup, clones the repo to `~/.dotfiles`, and runs `chezmoi init --apply`.
 
-On first run, chezmoi prompts for `work = true/false`. On work machines (`Emp-JConnor` hostname), it auto-detects.
+On first run, chezmoi prompts for `work = true/false`. On work machines (`Emp-JConnor` hostname), it auto-detects. Infrastructure hosts can use the server profile with `CHEZMOI_SERVER=1`.
 
 ## What's Managed
 
@@ -68,6 +68,28 @@ install.sh / install.ps1
 ```
 
 Templates use `.work` to switch git identity, SSH keys, secrets, and which external repos to pull.
+
+### Server Profile
+
+Use the server profile for infrastructure hosts such as Proxmox and storage boxes. It is intentionally minimal: SSH aliases and Git config only. It skips shell frameworks, editor configs, desktop app configs, AI agent runtimes, external tooling repos, and post-apply automation.
+
+`pioneer`, `pve`, and `skylab` auto-detect as server hosts. You can also force the profile during bootstrap:
+
+```bash
+CHEZMOI_SERVER=1 chezmoi init --apply --source ~/.dotfiles
+```
+
+Headless servers should not rely on 1Password SSH agent keys. Put host-local Forgejo deploy/service keys in `~/.ssh/config.local.d/*.conf`, for example:
+
+```sshconfig
+Host git.jcdev.io
+    HostName git.jcdev.io
+    User git
+    Port 222
+    IdentityAgent none
+    IdentityFile ~/.ssh/forgejo-pioneer
+    IdentitiesOnly yes
+```
 
 ### Source Layout
 
@@ -155,6 +177,8 @@ cd ~/.dotfiles
 |---|---|---|
 | `apollo` (Mac Studio) | `false` | Personal primary |
 | `perseverance` (MacBook) | `false` | Personal mobile |
+| `pioneer` / `pve` | `false` | Server profile; Proxmox host |
+| `skylab` | `false` | Server profile; storage host |
 | Work laptop | `true` | Gets work AI tooling overlay |
 | Linux VMs | `false` | Dev/homelab |
 | Windows gaming box | `false` | Add last |
