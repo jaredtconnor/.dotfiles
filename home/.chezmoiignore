@@ -93,6 +93,13 @@ AppData
 .config/Cursor
 {{- end }}
 
+{{- if ne .chezmoi.hostname "apollo" }}
+# Apollo-only — Hermes agent runtime config (host: apollo / 10.0.40.5).
+# Provider/auth routing for the Hermes agent; only apollo runs the agent.
+# Secrets stay out of the repo: .env and auth.json are NOT managed by chezmoi.
+.hermes/config.yaml
+{{- end }}
+
 # Editor variants not currently used
 .config/lunarvim
 
