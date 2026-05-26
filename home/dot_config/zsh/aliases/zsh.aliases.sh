@@ -38,6 +38,9 @@ alias mv='mv -i'
 hs() { history | grep -i "$1"; }
 
 # Pi (default: no skills to reduce clutter, but keep management subcommands working)
+# Some hosts inject an `alias pi=...` before this file loads, which makes the
+# function definition below fail to parse. Clear it first so we always win.
+unalias pi 2>/dev/null
 pi() {
     case "$1" in
         install|remove|uninstall|update|list|config)

@@ -37,6 +37,18 @@
 # set IdentityAgent none and point at its own on-disk service key.
 Include ~/.ssh/config.local.d/*.conf
 
+# ============================================================
+# Connection keepalive (all hosts)
+# ============================================================
+# Probe the link every 30s and drop after 3 missed probes (~90s), so dead
+# sessions fail fast instead of hanging on the kernel TCP timeout, and idle
+# LAN/NAT flows don't get reaped mid-session. Applies to both the server and
+# workstation renders below.
+Host *
+    ServerAliveInterval 30
+    ServerAliveCountMax 3
+    TCPKeepAlive yes
+
 {{ if $server -}}
 # ============================================================
 # Server-safe aliases
