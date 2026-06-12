@@ -101,6 +101,15 @@ AppData
 .hermes/config.yaml
 {{- end }}
 
+{{- if not (or (eq .chezmoi.hostname "apollo") (eq .chezmoi.hostname "perseverance")) }}
+# helium-sync automated push — only the two personal browsing Macs
+# (apollo / perseverance). Not work, not servers.
+.config/helium-sync
+.local/bin/helium-autosync
+Library/LaunchAgents/com.jared.helium-sync.plist
+.chezmoiscripts/run_onchange_after_helium-sync-bootstrap.sh
+{{- end }}
+
 # Editor variants not currently used
 .config/lunarvim
 
