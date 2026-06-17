@@ -2,7 +2,7 @@
 #
 # Common commands:
 #   just sync       - Apply chezmoi locally
-#   just sync-all   - Apply locally + push to all remote hosts
+#   just sync-all   - Force-apply locally + push to all remote hosts
 #   just status     - Show chezmoi diff
 #   just edit       - Open chezmoi source in editor
 #
@@ -18,10 +18,16 @@ default:
 sync:
     @cd ~/.dotfiles && git pull --ff-only origin main 2>/dev/null || true
     @chezmoi init --source ~/.dotfiles
-    @chezmoi apply
+    @chezmoi apply --refresh-externals
 
-# Apply locally then push to all remote hosts
-sync-all: sync
+# Apply chezmoi locally without prompting
+sync-force:
+    @cd ~/.dotfiles && git pull --ff-only origin main 2>/dev/null || true
+    @chezmoi init --no-tty --source ~/.dotfiles
+    @chezmoi apply --no-tty --force --refresh-externals
+
+# Force-apply locally then push to all remote hosts
+sync-all: sync-force
     #!/usr/bin/env bash
     hosts_file="{{ hosts_file }}"
     if [[ ! -f "$hosts_file" ]]; then
@@ -39,7 +45,7 @@ sync-all: sync
             skip=$((skip + 1))
             continue
         fi
-        output=$(ssh -n "$host" 'export PATH="$HOME/.local/bin:$PATH"; if [ ! -d "$HOME/.dotfiles/.git" ]; then echo "no ~/.dotfiles repo -- run install.sh on this host first"; exit 1; fi; cd "$HOME/.dotfiles" && git pull --ff-only origin main 2>/dev/null; chezmoi init --no-tty --source "$HOME/.dotfiles" 2>&1; chezmoi apply --no-tty --force 2>&1' 2>&1)
+        output=$(ssh -n "$host" 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"; if [ ! -d "$HOME/.dotfiles/.git" ]; then echo "no ~/.dotfiles repo -- run install.sh on this host first"; exit 1; fi; cd "$HOME/.dotfiles" && git pull --ff-only origin main 2>/dev/null; chezmoi init --no-tty --source "$HOME/.dotfiles" 2>&1; chezmoi apply --no-tty --force --refresh-externals 2>&1' 2>&1)
         rc=$?
         [[ -n "$output" ]] && echo "$output" | sed 's/^/  /'
         if [[ $rc -eq 0 ]]; then
