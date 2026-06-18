@@ -10,6 +10,6 @@
 # @raycast.packageName Dotfiles
 
 # Documentation:
-# @raycast.description Opens the dotfiles GitHub repo in the default browser
+# @raycast.description Opens the dotfiles Forgejo repo in the default browser
 
-open "https://github.com/jaredtconnor/.dotfiles"
+open "https://git.jcdev.io/eigyn/dotfiles"

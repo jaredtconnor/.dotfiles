@@ -8,7 +8,8 @@
 #>
 
 $ErrorActionPreference = "Stop"
-$Repo = "jaredtconnor/.dotfiles"
+$RepoSshUrl = "ssh://git@git.jcdev.io:222/eigyn/dotfiles.git"
+$RepoHttpsUrl = "https://git.jcdev.io/eigyn/dotfiles.git"
 $DotfilesDir = Join-Path $env:USERPROFILE ".dotfiles"
 
 function Write-Info  { param([string]$msg) Write-Host "=> $msg" -ForegroundColor Cyan }
@@ -94,10 +95,10 @@ if ((Test-Path (Join-Path $DotfilesDir ".git")) -and -not (Test-Path (Join-Path 
     Write-Info "Chezmoi repo already at $DotfilesDir -- updating..."
     git -C $DotfilesDir pull --ff-only origin main 2>$null
 } else {
-    Write-Info "Cloning $Repo to $DotfilesDir..."
-    git clone "git@github.com:${Repo}.git" $DotfilesDir 2>$null
+    Write-Info "Cloning dotfiles to $DotfilesDir..."
+    git clone $RepoSshUrl $DotfilesDir 2>$null
     if ($LASTEXITCODE -ne 0) {
-        git clone "https://github.com/${Repo}.git" $DotfilesDir
+        git clone $RepoHttpsUrl $DotfilesDir
     }
 }
 

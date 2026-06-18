@@ -5,7 +5,8 @@
 #
 set -euo pipefail
 
-REPO="jaredtconnor/.dotfiles"
+REPO_SSH_URL="ssh://git@git.jcdev.io:222/eigyn/dotfiles.git"
+REPO_HTTPS_URL="https://git.jcdev.io/eigyn/dotfiles.git"
 DOTFILES_DIR="$HOME/.dotfiles"
 
 # ---------------------------------------------------------------------------
@@ -106,7 +107,8 @@ remove_dotbot_symlink() {
 }
 
 is_dotbot_repo() {
-    [[ -f "$DOTFILES_DIR/install.conf.yaml" ]] || [[ -d "$DOTFILES_DIR/dotbot" ]]
+    [[ ! -f "$DOTFILES_DIR/.chezmoiroot" ]] &&
+        { [[ -f "$DOTFILES_DIR/install.conf.yaml" ]] || [[ -d "$DOTFILES_DIR/dotbot" ]]; }
 }
 
 if is_dotbot_repo; then
@@ -165,9 +167,9 @@ if [[ -d "$DOTFILES_DIR/.git" ]]; then
         git -C "$DOTFILES_DIR" pull --ff-only origin main 2>/dev/null || true
     fi
 else
-    info "Cloning $REPO to $DOTFILES_DIR..."
-    git clone "git@github.com:${REPO}.git" "$DOTFILES_DIR" 2>/dev/null ||
-        git clone "https://github.com/${REPO}.git" "$DOTFILES_DIR"
+    info "Cloning dotfiles to $DOTFILES_DIR..."
+    git clone "$REPO_SSH_URL" "$DOTFILES_DIR" 2>/dev/null ||
+        git clone "$REPO_HTTPS_URL" "$DOTFILES_DIR"
 fi
 
 info "Running chezmoi init --apply..."

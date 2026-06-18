@@ -5,15 +5,12 @@ Cross-platform dotfiles managed by [chezmoi](https://www.chezmoi.io/). One repo 
 ## Quick Start
 
 ```bash
-# Fresh machine (macOS/Linux) -- one-liner:
-curl -fsSL https://raw.githubusercontent.com/jaredtconnor/.dotfiles/main/install.sh | bash
-
-# Or clone first, then run:
-git clone git@github.com:jaredtconnor/.dotfiles.git ~/.dotfiles
+# Fresh machine (macOS/Linux):
+git clone ssh://git@git.jcdev.io:222/eigyn/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles && ./install.sh
 
 # Windows (PowerShell as admin):
-git clone git@github.com:jaredtconnor/.dotfiles.git $HOME\.dotfiles
+git clone ssh://git@git.jcdev.io:222/eigyn/dotfiles.git $HOME\.dotfiles
 cd $HOME\.dotfiles; .\install.ps1
 ```
 
@@ -194,11 +191,12 @@ cd ~/.dotfiles
 
 ## New Machine Setup
 
-Just SSH access to GitHub and the bootstrap script. Everything else is automated:
+Just SSH access to Forgejo and the bootstrap script. Everything else is automated:
 
 ```bash
-# One-liner: install everything and apply
-curl -fsSL https://raw.githubusercontent.com/jaredtconnor/.dotfiles/main/install.sh | bash
+# Clone, install everything, and apply
+git clone ssh://git@git.jcdev.io:222/eigyn/dotfiles.git ~/.dotfiles
+cd ~/.dotfiles && ./install.sh
 
 # chezmoi will prompt for work = true/false on first init.
 # Externals (oh-my-zsh, tmux plugins, agent tooling repos) clone automatically.
