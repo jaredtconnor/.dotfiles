@@ -28,6 +28,14 @@
 {{- if hasKey . "server" -}}
 {{-   $server = .server -}}
 {{- end -}}
+{{- /* Headless homelab agent VMs (Proxmox guests) run the full agent tooling
+       but have no 1Password agent, so their SSH must use on-disk service keys
+       the way the server profile does — not the 1Password-backed workstation
+       render. They are NOT servers (server=false keeps their tooling). Their
+       service key is the default ~/.ssh/id_ed25519, cross-authorized between
+       hosts. Add any new such VM to this list. */ -}}
+{{- $headlessHostnames := list "discovery" "curiosity" -}}
+{{- $headless := has .chezmoi.hostname $headlessHostnames -}}
 
 # ============================================================
 # Local machine overrides
@@ -49,9 +57,9 @@ Host *
     ServerAliveCountMax 3
     TCPKeepAlive yes
 
-{{ if $server -}}
+{{ if or $server $headless -}}
 # ============================================================
-# Server-safe aliases
+# Server-safe aliases (also used by headless homelab agent VMs)
 # ============================================================
 # Headless infrastructure hosts do not have 1Password. Keep this file to host
 # names, users, and ports only; machine-local service keys belong in
