@@ -79,6 +79,7 @@ AppData
 
 {{- if eq .chezmoi.os "windows" }}
 # Bash scripts cannot execute on Windows
+.chezmoiscripts/create-env-from-1password.sh
 .chezmoiscripts/install-brewfile.sh
 .chezmoiscripts/install-linux-packages.sh
 .chezmoiscripts/mise-setup.sh
