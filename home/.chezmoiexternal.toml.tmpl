@@ -86,7 +86,7 @@
 # -----------------------------------------------------------------------------
 {{ $manifest := printf "%s/.agent-tooling/external-skills.json" .chezmoi.homeDir -}}
 {{ if stat $manifest -}}
-{{   range (output "cat" $manifest | fromJson).sources -}}
+{{   range (include $manifest | fromJson).sources -}}
 {{     $url := .source -}}
 {{     if not (contains "://" .source) -}}{{ $url = printf "https://github.com/%s.git" .source -}}{{ end -}}
 [".skills-external/{{ .name }}"]
