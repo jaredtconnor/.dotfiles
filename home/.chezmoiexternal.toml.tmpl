@@ -74,6 +74,29 @@
     url = "ssh://git@git.jcdev.io:222/eigyn/agent-tooling.git"
     refreshPeriod = "168h"
 
+# -----------------------------------------------------------------------------
+# External skill packs. The registry is owned by agent-tooling
+# (~/.agent-tooling/external-skills.json) so the source list is versioned with
+# the tooling itself. chezmoi reads it here and clones each entry as a managed
+# git-repo external under ~/.skills-external/<name>; the mirror script then
+# projects their skills into every agent runtime. A bare "owner/repo" source is
+# expanded to a GitHub HTTPS URL; anything containing "://" is used verbatim.
+# NOTE: the manifest only exists once .agent-tooling has been cloned, so on a
+# brand-new machine these entries appear on the *second* `chezmoi apply`.
+# -----------------------------------------------------------------------------
+{{ $manifest := printf "%s/.agent-tooling/external-skills.json" .chezmoi.homeDir -}}
+{{ if stat $manifest -}}
+{{   range (output "cat" $manifest | fromJson).sources -}}
+{{     $url := .source -}}
+{{     if not (contains "://" .source) -}}{{ $url = printf "https://github.com/%s.git" .source -}}{{ end -}}
+[".skills-external/{{ .name }}"]
+    type = "git-repo"
+    url = "{{ $url }}"
+    refreshPeriod = "168h"
+
+{{   end -}}
+{{ end -}}
+
 {{ if .work -}}
 [".skills-work"]
     type = "git-repo"

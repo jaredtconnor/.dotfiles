@@ -73,6 +73,21 @@ ensure_export() {
             return
         fi
 
+        # External packs are lowest priority: a name already claimed by a
+        # canonical, overlay, or earlier external entry wins, and the duplicate
+        # is skipped silently (no link, no error).
+        if [[ "$role" == "external" ]]; then
+            return
+        fi
+
+        # A canonical or work overlay may always reclaim a name an external pack
+        # registered first.
+        if [[ "$existing_role" == "external" ]]; then
+            printf '%s\n%s\n' "$target" "$role" > "$record"
+            ensure_link "$target" "$link_path"
+            return
+        fi
+
         if [[ "$role" == "overlay" ]] && can_override "$kind" "$name"; then
             printf '%s\n%s\n' "$target" "$role" > "$record"
             ensure_link "$target" "$link_path"
@@ -164,6 +179,17 @@ link_from() {
 }
 
 link_from "$HOME/.agent-tooling" "canonical"
+
+# External skill packs cloned by chezmoi from agent-tooling's registry. Projected
+# at lowest priority: where a pack's skill name collides with one of your own
+# canonical (or work overlay) skills, your version wins and the pack's duplicate
+# is silently skipped.
+if [ -d "$HOME/.skills-external" ]; then
+    for ext in "$HOME"/.skills-external/*/; do
+        [ -d "$ext" ] || continue
+        link_from "${ext%/}" "external"
+    done
+fi
 
 {{ if .work -}}
 link_from "$HOME/.skills-work" "overlay"
