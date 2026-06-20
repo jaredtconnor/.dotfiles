@@ -64,6 +64,16 @@ Host *
 # Headless infrastructure hosts do not have 1Password. Keep this file to host
 # names, users, and ports only; machine-local service keys belong in
 # ~/.ssh/config.local.d/*.conf.
+{{ if $headless -}}
+# Headless agent VMs have no 1Password, so they reach homelab hosts with the
+# on-disk claude-agent service key (cross-authorized between hosts). Pinned with
+# IdentitiesOnly so a default key in ~/.ssh/id_ed25519 (e.g. a GitHub identity)
+# is never offered to a homelab host. Forgejo keeps its own config.local.d key.
+Host canaveral voyager1 voyager2 pioneer discovery hubble curiosity enterprise galileo juno skylab mir apollo perseverance
+    IdentityFile ~/.ssh/claude-agent
+    IdentitiesOnly yes
+
+{{ end -}}
 Host git.jcdev.io
     HostName git.jcdev.io
     User git
