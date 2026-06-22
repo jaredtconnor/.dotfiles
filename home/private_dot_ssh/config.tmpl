@@ -1,15 +1,22 @@
 {{/*
     Rendered to ~/.ssh/config with 0600 perms (private_ prefix).
 
-    Identity model — three categories of SSH key:
-      1. Admin identity (jared-homelab-admin): lives in 1Password,
-         used from workstations to reach any homelab host.
-      2. External identities (jared-github-personal, jared-github-overindex,
-         jared-github-work, jared-forgejo-eigyn): also in 1Password,
-         scoped per org/account.
-      3. Service identities: per-job keys that live on-disk on the source
-         server. Not managed here — they never leave their host. Use these
-         for headless agents and other unattended jobs.
+    Full convention, inventory, and migration runbook live in the note:
+      personal-notes/00 Inbox/SSH Key Management in Homelab.md
+    Keep this header in sync with that note; the note is the source of truth.
+
+    Identity model — two storage tiers (the security boundary), then purpose:
+      Managed identities (1Password, human present — apollo, perseverance):
+        - jared-homelab-admin: reach any homelab host.
+        - jared-github-{personal,overindex,work}, jared-forgejo-eigyn:
+          external accounts, scoped per org.
+      Service keys (on-disk on the source host, headless, never in 1Password
+      or this repo). Named <type>-<detail>, comment <type>-<detail>@<host>:
+        - agent-<name>      AI agent identities (agent-claude, agent-hermes)
+        - svc-<target>      general host-to-host / service access
+        - svc-forgejo       Forgejo account access (dotfiles sync + repos)
+        - svc-github        GitHub access for headless / unattended use
+        - storage-<purpose> backup/storage jobs against skylab/PBS
 
     The 1Password SSH agent serves private keys; public key .pub files
     on disk are just hints so the agent knows which key to offer
@@ -32,7 +39,7 @@
        but have no 1Password agent, so their SSH must use on-disk service keys
        the way the server profile does — not the 1Password-backed workstation
        render. They are NOT servers (server=false keeps their tooling). Their
-       service key is the default ~/.ssh/id_ed25519, cross-authorized between
+       service key is the on-disk agent-claude, cross-authorized between
        hosts. Add any new such VM to this list. */ -}}
 {{- $headlessHostnames := list "discovery" "curiosity" -}}
 {{- $headless := has .chezmoi.hostname $headlessHostnames -}}
@@ -66,11 +73,11 @@ Host *
 # ~/.ssh/config.local.d/*.conf.
 {{ if $headless -}}
 # Headless agent VMs have no 1Password, so they reach homelab hosts with the
-# on-disk claude-agent service key (cross-authorized between hosts). Pinned with
-# IdentitiesOnly so a default key in ~/.ssh/id_ed25519 (e.g. a GitHub identity)
-# is never offered to a homelab host. Forgejo keeps its own config.local.d key.
+# on-disk agent-claude service key (cross-authorized between hosts). Pinned with
+# IdentitiesOnly so an unrelated default key is never offered to a homelab host.
+# Forgejo and GitHub keep their own config.local.d keys (svc-forgejo, svc-github).
 Host canaveral voyager1 voyager2 pioneer discovery hubble curiosity enterprise galileo juno skylab mir apollo perseverance
-    IdentityFile ~/.ssh/claude-agent
+    IdentityFile ~/.ssh/agent-claude
     IdentitiesOnly yes
 
 {{ end -}}
