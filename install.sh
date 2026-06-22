@@ -5,8 +5,7 @@
 #
 set -euo pipefail
 
-REPO_SSH_URL="ssh://git@git.jcdev.io:222/eigyn/dotfiles.git"
-REPO_HTTPS_URL="https://git.jcdev.io/eigyn/dotfiles.git"
+REPO_URL="${DOTFILES_REPO_URL:-ssh://git@git.jcdev.io:222/eigyn/dotfiles.git}"
 DOTFILES_DIR="$HOME/.dotfiles"
 
 # ---------------------------------------------------------------------------
@@ -167,9 +166,8 @@ if [[ -d "$DOTFILES_DIR/.git" ]]; then
         git -C "$DOTFILES_DIR" pull --ff-only origin main 2>/dev/null || true
     fi
 else
-    info "Cloning dotfiles to $DOTFILES_DIR..."
-    git clone "$REPO_SSH_URL" "$DOTFILES_DIR" 2>/dev/null ||
-        git clone "$REPO_HTTPS_URL" "$DOTFILES_DIR"
+    info "Cloning $REPO_URL to $DOTFILES_DIR..."
+    git clone "$REPO_URL" "$DOTFILES_DIR"
 fi
 
 info "Running chezmoi init --apply..."

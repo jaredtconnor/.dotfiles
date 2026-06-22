@@ -8,8 +8,7 @@
 #>
 
 $ErrorActionPreference = "Stop"
-$RepoSshUrl = "ssh://git@git.jcdev.io:222/eigyn/dotfiles.git"
-$RepoHttpsUrl = "https://git.jcdev.io/eigyn/dotfiles.git"
+$RepoUrl = if ($env:DOTFILES_REPO_URL) { $env:DOTFILES_REPO_URL } else { "ssh://git@git.jcdev.io:222/eigyn/dotfiles.git" }
 $DotfilesDir = Join-Path $env:USERPROFILE ".dotfiles"
 
 function Write-Info  { param([string]$msg) Write-Host "=> $msg" -ForegroundColor Cyan }
@@ -95,11 +94,8 @@ if ((Test-Path (Join-Path $DotfilesDir ".git")) -and -not (Test-Path (Join-Path 
     Write-Info "Chezmoi repo already at $DotfilesDir -- updating..."
     git -C $DotfilesDir pull --ff-only origin main 2>$null
 } else {
-    Write-Info "Cloning dotfiles to $DotfilesDir..."
-    git clone $RepoSshUrl $DotfilesDir 2>$null
-    if ($LASTEXITCODE -ne 0) {
-        git clone $RepoHttpsUrl $DotfilesDir
-    }
+    Write-Info "Cloning $RepoUrl to $DotfilesDir..."
+    git clone $RepoUrl $DotfilesDir
 }
 
 Write-Info "Running chezmoi init --apply..."
