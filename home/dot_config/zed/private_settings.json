@@ -14,6 +14,23 @@
         "default_profile": "ask",
         "model_parameters": []
     }, */
+    "agent_servers": {
+        "cursor": {
+            "type": "registry"
+        },
+        "codex-acp": {
+            "default_config_options": {
+                "reasoning_effort": "high"
+            },
+            "type": "registry"
+        },
+        "claude-acp": {
+            "type": "registry"
+        },
+        "amp-acp": {
+            "type": "registry"
+        }
+    },
     "ssh_connections": [
         {
             "host": "skylab",
@@ -50,6 +67,11 @@
             "projects": [
                 {
                     "paths": [
+                        "/Users/jaredconnor/.hermes"
+                    ]
+                },
+                {
+                    "paths": [
                         "/Users/jaredconnor/Development/nanoclaw"
                     ]
                 },
@@ -69,6 +91,17 @@
             "host": "apollo",
             "args": [],
             "projects": []
+        },
+        {
+            "host": "discovery",
+            "args": [],
+            "projects": [
+                {
+                    "paths": [
+                        "/home/eigyn/Beancount/./"
+                    ]
+                }
+            ]
         }
     ],
     "auto_update_extensions": {
@@ -98,7 +131,7 @@
         "quick_actions": true
     },
     "project_panel": {
-        "dock": "left",
+        "dock": "right",
         "git_status": true
     },
     "tab_bar": {
