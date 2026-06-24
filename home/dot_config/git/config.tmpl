@@ -28,7 +28,11 @@
 
 [core]
     excludesfile = ~/.config/git/ignore
-    hooksPath = ~/.config/git/githooks
+    # hooksPath disabled: a global hooksPath runs the bash hooks in every repo,
+    # and Visual Studio executes them via WSL bash (can't read C:/ paths), which
+    # blocks commits in work repos. The hooks still live in ~/.config/git/githooks
+    # if you want them — uncomment to re-enable globally.
+    # hooksPath = ~/.config/git/githooks
     filemode = false
     autocrlf = input
     eol = lf
