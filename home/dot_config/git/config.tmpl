@@ -76,16 +76,28 @@
     noprefix = true
     renames = true
     colorMoved = default
-    tool = vscode
+    tool = auto
+
+[difftool]
+    prompt = false
+
+# Dispatches to whichever editor's integrated terminal launched git
+# (VS Code, Cursor, Zed, or Visual Studio) — see ~/.local/bin/git-difftool-auto.
+[difftool "auto"]
+    cmd = ~/.local/bin/git-difftool-auto "$LOCAL" "$REMOTE"
 
 [difftool "vscode"]
     cmd = code --wait --diff $LOCAL $REMOTE
 
 [merge]
-    tool = vscode
+    tool = auto
 
 [mergetool]
     keepBackup = false
+    prompt = false
+
+[mergetool "auto"]
+    cmd = ~/.local/bin/git-mergetool-auto "$REMOTE" "$LOCAL" "$BASE" "$MERGED"
 
 [mergetool "vscode"]
     cmd = code --wait --merge $REMOTE $LOCAL $BASE $MERGED
