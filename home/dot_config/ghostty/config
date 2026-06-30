@@ -21,5 +21,6 @@ mouse-scroll-multiplier = 2
 # Window behavior
 window-padding-balance = true
 window-save-state = always
+
 # other
 copy-on-select = clipboard
