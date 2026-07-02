@@ -1,8 +1,6 @@
 # Hosts to distribute the admin SSH key to (one per line).
 # Names must match entries in ~/.ssh/config.
-
-# Network infrastructure
-canaveral
+# The current host is auto-detected and skipped by `just sync-all`.
 
 # Servers VLAN
 voyager1
@@ -11,13 +9,9 @@ pioneer
 discovery
 hubble
 curiosity
-enterprise
-galileo
-juno
 
 # Storage VLAN
 skylab
-mir
 
 # Trusted VLAN
 apollo

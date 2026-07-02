@@ -34,12 +34,20 @@ sync-all: sync-force
         echo "No hosts file at $hosts_file"
         exit 1
     fi
-    ok=0; fail=0; skip=0
+    # Current host, lowercased short name -- skipped below since `sync-force`
+    # already applied locally and a host can't SSH to itself.
+    self="$(hostname -s | tr '[:upper:]' '[:lower:]')"
+    ok=0; fail=0; skip=0; selfskip=0
     while IFS= read -r line; do
         host="${line%%#*}"
         host="${host// /}"
         [[ -z "$host" ]] && continue
         printf '\033[1;34m=== %s ===\033[0m\n' "$host"
+        if [[ "$(echo "$host" | tr '[:upper:]' '[:lower:]')" == "$self" ]]; then
+            printf '\033[1;36m  self (applied locally via sync-force)\033[0m\n'
+            selfskip=$((selfskip + 1))
+            continue
+        fi
         if ! ssh -n -o ConnectTimeout=5 -o BatchMode=yes "$host" true 2>/dev/null; then
             printf '\033[1;33m  skipped (unreachable or needs password)\033[0m\n'
             skip=$((skip + 1))
@@ -57,7 +65,7 @@ sync-all: sync-force
         fi
     done < "$hosts_file"
     echo ""
-    printf '\033[1;34mSummary: %d ok, %d failed, %d skipped\033[0m\n' "$ok" "$fail" "$skip"
+    printf '\033[1;34mSummary: %d ok, %d failed, %d skipped, %d self\033[0m\n' "$ok" "$fail" "$skip" "$selfskip"
 
 # Show what chezmoi would change
 status:
