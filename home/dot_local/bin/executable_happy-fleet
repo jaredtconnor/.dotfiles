@@ -128,12 +128,19 @@ cmd_bootstrap() {
     parse_hosts_arg "$@"
     for h in "${HOSTS[@]}"; do
         head_ "$h"
-        if on_host "$h" "command -v happy >/dev/null 2>&1"; then
-            info "happy already installed on $h"
+        if on_host "$h" "happy --version >/dev/null 2>&1"; then
+            info "happy already installed + resolving on $h"
         else
-            info "installing node@lts + happy on $h ..."
-            if on_host "$h" "command -v mise >/dev/null 2>&1 && mise use -g node@lts >/dev/null 2>&1 || true; npm i -g happy && (mise reshim 2>/dev/null || true)"; then
-                info "installed on $h"
+            info "installing node + happy on $h ..."
+            # Pin a CONCRETE mise global node, not the 'lts' alias — the alias
+            # leaves shims unresolvable ("No version is set for shim: happy").
+            # Then install happy and reshim.
+            if on_host "$h" 'if command -v mise >/dev/null 2>&1; then mise install node@lts >/dev/null 2>&1 || true; v=$(ls "$HOME/.local/share/mise/installs/node" 2>/dev/null | grep -E "^[0-9]" | sort -V | tail -1); [ -n "$v" ] && mise use -g node@$v >/dev/null 2>&1; fi; npm i -g happy && { command -v mise >/dev/null 2>&1 && mise reshim >/dev/null 2>&1 || true; }'; then
+                if on_host "$h" "happy --version >/dev/null 2>&1"; then
+                    info "installed + resolving on $h"
+                else
+                    warn "installed but 'happy' does not resolve on $h — run there: mise use -g node@<version>; mise reshim"
+                fi
             else
                 fail "install failed on $h (need node/npm reachable)"; continue
             fi
