@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+#
+# happy-fleet — run the Happy Coder daemon across your homelab dev hosts so you
+# can spawn Claude Code / Codex sessions in ANY project on ANY host from your
+# phone (https://happy.engineering).
+#
+# Why a daemon, not a session-per-repo: Happy's daemon keeps a host online and
+# lets the phone/web app start a session in any directory on demand. That beats
+# pre-spawning `happy claude` in every project (dozens of idle processes). One
+# daemon per host = every project on that host reachable from your pocket.
+#
+# Hosts come from ~/.config/happy-fleet/hosts (one per line, # comments ok),
+# falling back to DEFAULT_HOSTS below. Only list machines that RUN CODE — not
+# the pihole/NAS/gateway. Each host needs `claude` installed + logged in.
+#
+# Usage:
+#   happy-fleet up [--hosts "h1 h2"]      # start the daemon everywhere (idempotent)
+#   happy-fleet status [--hosts ...]      # daemon status per host
+#   happy-fleet down [--hosts ...]        # stop the daemon everywhere
+#   happy-fleet bootstrap [--hosts ...]   # install node@lts + happy on hosts that lack it
+#   happy-fleet list                      # show configured hosts
+#
+# ssh access must match ~/.ssh/config (1Password Touch ID prompts are fine).
+#
+set -uo pipefail
+
+GREEN='\033[0;32m'; YELLOW='\033[1;33m'; RED='\033[0;31m'; BLUE='\033[0;34m'; NC='\033[0m'
+info()  { printf "${GREEN}%s${NC}\n" "$*"; }
+warn()  { printf "${YELLOW}%s${NC}\n" "$*"; }
+fail()  { printf "${RED}%s${NC}\n" "$*" >&2; }
+head_() { printf "\n${BLUE}== %s ==${NC}\n" "$*"; }
+
+FLEET_FILE="$HOME/.config/happy-fleet/hosts"
+DEFAULT_HOSTS=(apollo perseverance curiosity discovery)
+
+# node/happy/claude live off the default non-interactive PATH: Linux uses the
+# mise shims, macOS uses Homebrew. Prepend both (+ ~/.local/bin for claude/mise)
+# so every remote command finds them regardless of OS.
+REMOTE_PATH='export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH";'
+
+usage() { awk 'NR>1 && /^#/{sub(/^# ?/,""); print; next} NR>1{exit}' "$0"; exit "${1:-0}"; }
+
+load_hosts() {
+    if [[ -f "$FLEET_FILE" ]]; then
+        local hosts=()
+        while IFS= read -r line; do
+            line="${line%%#*}"; line="${line// /}"
+            [[ -n "$line" ]] && hosts+=("$line")
+        done < "$FLEET_FILE"
+        [[ ${#hosts[@]} -gt 0 ]] && { printf '%s\n' "${hosts[@]}"; return; }
+    fi
+    printf '%s\n' "${DEFAULT_HOSTS[@]}"
+}
+
+# Run a command on a host: locally if it's this box, else over ssh with the
+# mise shims forced onto PATH. No BatchMode — your 1Password agent needs to prompt.
+on_host() {
+    local host="$1"; shift
+    if [[ "$host" == "$(hostname -s 2>/dev/null)" || "$host" == "$(hostname 2>/dev/null)" ]]; then
+        bash -c "$REMOTE_PATH $*"
+    else
+        ssh -o ConnectTimeout=10 "$host" "$REMOTE_PATH $*"
+    fi
+}
+
+parse_hosts_arg() {
+    HOSTS=()
+    if [[ "${1:-}" == "--hosts" && -n "${2:-}" ]]; then
+        read -r -a HOSTS <<< "$2"
+    else
+        while IFS= read -r h; do HOSTS+=("$h"); done < <(load_hosts)
+    fi
+}
+
+cmd_list() { load_hosts; }
+
+cmd_up() {
+    parse_hosts_arg "$@"
+    for h in "${HOSTS[@]}"; do
+        head_ "$h"
+        if ! on_host "$h" "command -v happy >/dev/null 2>&1"; then
+            warn "happy not installed — run: happy-fleet bootstrap --hosts \"$h\""; continue
+        fi
+        if on_host "$h" "happy daemon start >/dev/null 2>&1; happy daemon status"; then
+            info "daemon up on $h"
+        else
+            fail "daemon failed on $h"
+        fi
+    done
+}
+
+cmd_status() {
+    parse_hosts_arg "$@"
+    for h in "${HOSTS[@]}"; do
+        head_ "$h"
+        on_host "$h" "happy daemon status" || warn "unreachable / no daemon on $h"
+    done
+}
+
+cmd_down() {
+    parse_hosts_arg "$@"
+    for h in "${HOSTS[@]}"; do
+        head_ "$h"
+        if on_host "$h" "happy daemon stop"; then info "stopped on $h"; else warn "not running on $h"; fi
+    done
+}
+
+cmd_bootstrap() {
+    parse_hosts_arg "$@"
+    for h in "${HOSTS[@]}"; do
+        head_ "$h"
+        if on_host "$h" "command -v happy >/dev/null 2>&1"; then
+            info "happy already installed on $h"
+        else
+            info "installing node@lts + happy on $h ..."
+            if on_host "$h" "command -v mise >/dev/null 2>&1 && mise use -g node@lts >/dev/null 2>&1 || true; npm i -g happy && (mise reshim 2>/dev/null || true)"; then
+                info "installed on $h"
+            else
+                fail "install failed on $h (need node/npm reachable)"; continue
+            fi
+        fi
+        on_host "$h" "command -v claude >/dev/null 2>&1" \
+            || warn "claude NOT found on $h — install it + run 'claude' once to log in, else Happy can't drive Claude"
+    done
+}
+
+main() {
+    local sub="${1:-}"; [[ -n "$sub" ]] && shift || true
+    case "$sub" in
+        up)        cmd_up "$@" ;;
+        status)    cmd_status "$@" ;;
+        down)      cmd_down "$@" ;;
+        bootstrap) cmd_bootstrap "$@" ;;
+        list)      cmd_list ;;
+        -h|--help|help|"") usage 0 ;;
+        *) fail "unknown command: $sub"; usage 1 ;;
+    esac
+}
+
+main "$@"
