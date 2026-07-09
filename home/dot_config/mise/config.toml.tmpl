@@ -15,3 +15,9 @@ deno = "2.5.2"
 bun = "1.3.14"
 direnv = "2.37.1"
 rust = "1.90.0"
+# Repo/worktree navigation — ghq (clones), gwq (worktrees), fzf (picker).
+# gwq has no mise registry/aqua entry, so build it via the Go backend.
+# (gwq >= 0.1.1 needs Go >= 1.26; the Go backend auto-fetches it to build.)
+ghq = "1.10.1"
+fzf = "0.73.1"
+"go:github.com/d-kuro/gwq/cmd/gwq" = "0.1.1"

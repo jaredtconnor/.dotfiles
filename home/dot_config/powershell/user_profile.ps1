@@ -82,3 +82,47 @@ function Get-FilteredDir {
     }
 }
 Set-Alias -Name lsf -Value Get-FilteredDir
+
+# --- ghq + gwq + fzf navigation (repos + worktrees live under ~/Code) ---
+# repo  : fuzzy-pick a cloned repo and cd in
+# clone : ghq-clone then cd in
+# wt    : fuzzy-pick a worktree and cd in (gwq shell-integration is unsupported
+#         on PowerShell, so this scans the gwq naming layout: <repo>=<branch>)
+# wta/wtl/wts/wtrm/wtp : gwq add/list/status/remove/prune
+function Get-RepoRoot {
+    $r = (git config --get ghq.root 2>$null)
+    if (-not $r) { $r = Join-Path $HOME 'Code' }
+    return ($r -replace '^~', $HOME)
+}
+
+function repo {
+    if (-not (Get-Command ghq -ErrorAction SilentlyContinue)) { Write-Warning 'repo: ghq not on PATH'; return }
+    if (-not (Get-Command fzf -ErrorAction SilentlyContinue)) { Write-Warning 'repo: fzf not on PATH'; return }
+    $dest = ghq list --full-path | fzf --prompt 'repo > ' --height 80%
+    if ($dest) { Set-Location $dest }
+}
+
+function clone {
+    if (-not (Get-Command ghq -ErrorAction SilentlyContinue)) { Write-Warning 'clone: ghq not on PATH'; return }
+    if ($args.Count -lt 1) { Write-Host 'usage: clone <url | host/owner/repo | owner/repo>'; return }
+    ghq get @args
+    $name = ($args[-1] -replace '\.git$', '') -replace '.*/', ''
+    $dest = ghq list --full-path | Select-String -SimpleMatch $name | Select-Object -First 1
+    if ($dest) { Set-Location $dest.Line }
+}
+
+function wt {
+    if (-not (Get-Command fzf -ErrorAction SilentlyContinue)) { Write-Warning 'wt: fzf not on PATH'; return }
+    $root = Get-RepoRoot
+    if (-not (Test-Path $root)) { Write-Warning "wt: $root does not exist"; return }
+    $dest = Get-ChildItem -Path $root -Directory -Recurse -Depth 2 -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -like '*=*' } |
+        Select-Object -ExpandProperty FullName | fzf --prompt 'worktree > ' --height 80%
+    if ($dest) { Set-Location $dest }
+}
+
+function wta  { gwq add @args }
+function wtl  { gwq list -g @args }
+function wts  { gwq status -g @args }
+function wtrm { gwq remove @args }
+function wtp  { gwq prune @args }

@@ -39,6 +39,7 @@
 .config/espanso/**
 .config/fish/**
 .config/ghostty/**
+.config/gwq/**
 .config/homebrew/**
 .config/kitty/**
 .config/lunarvim/**
@@ -80,7 +81,9 @@ AppData
 {{- if eq .chezmoi.os "windows" }}
 # Bash scripts cannot execute on Windows
 .chezmoiscripts/create-env-from-1password.sh
+.chezmoiscripts/create-home-layout.sh
 .chezmoiscripts/install-brewfile.sh
+.chezmoiscripts/install-omp.sh
 .chezmoiscripts/install-linux-packages.sh
 .chezmoiscripts/mise-setup.sh
 .chezmoiscripts/pi-agent-ux-patches.sh

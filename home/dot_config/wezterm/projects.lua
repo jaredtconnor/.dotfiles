@@ -13,21 +13,11 @@ local function h(path)
 end
 
 local function project_dirs()
+  -- Repos live under ~/Code in the ghq layout: Code/<host>/<owner>/<repo>
+  -- (and gwq worktrees Code/<host>/<owner>/<repo>=<branch>) — both 3 deep.
   local search_patterns = {
-    "code/*",
-    "Code/*",
-    "Code/zendesk/*",
-    "Projects/*",
-    "dev/*",
-    "development/*",
-    "work/*",
-    "repos/*",
-    "repositories/*",
+    "Code/*/*/*",
   }
-
-  if is_windows() then
-    table.insert(search_patterns, "Git/*")
-  end
 
   local projects = {
     h(),
@@ -40,17 +30,6 @@ local function project_dirs()
     if success then
       for _, project_path in ipairs(results) do
         table.insert(projects, project_path)
-      end
-    end
-  end
-
-  if is_windows() then
-    for _, drive_pattern in ipairs({ "C:/Git/*", "C:/repos/*", "C:/dev/*" }) do
-      local success, results = pcall(wezterm.glob, drive_pattern)
-      if success then
-        for _, project_path in ipairs(results) do
-          table.insert(projects, project_path)
-        end
       end
     end
   end

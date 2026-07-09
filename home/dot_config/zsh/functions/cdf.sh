@@ -9,12 +9,16 @@ cdf() {
     cd "$dir"/"$repo" || return 1
 }
 
-# Quick cd into ~/dev
+# Jump to a git repo under ~/Code (ghq + fzf picker; see ghq.functions.sh).
 dev() {
-    cdf ~/dev
+    if typeset -f repo >/dev/null 2>&1; then
+        repo "$@"
+    else
+        cdf ~/Code
+    fi
 }
 
-# Quick cd into ~/dev/sandbox
+# Quick cd into ~/Sandbox (throwaway experiments).
 sb() {
-    cdf ~/dev/sandbox
+    cdf ~/Sandbox
 }

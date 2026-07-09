@@ -5,7 +5,7 @@
 
 cws() {
   local ws_dir ext
-  ws_dir="$HOME"/dev
+  ws_dir="$HOME"/Code
   ext=".code-workspace"
   find $ws_dir/*$ext -exec basename {} \; | \
   sed -r "s/$ext//" | \

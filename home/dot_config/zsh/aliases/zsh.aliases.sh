@@ -11,9 +11,15 @@ OS=$(uname)
 alias rl='source ~/.zshrc; echo ".zshrc reloaded"'
 alias regen='zgenom reset;source ~/.zshrc'
 
-# Main directories
+# Main directories — home buckets (created by `dev-setup`)
 alias .f='cd $(chezmoi source-path 2>/dev/null || echo ~/.dotfiles)'
-alias .d='cd ~/dev'
+alias .c='cd ~/Code'
+alias .d='cd ~/Code'      # legacy: ~/dev -> ~/Code
+alias .n='cd ~/Notes'
+alias .dt='cd ~/Data'
+alias .t='cd ~/Tools'
+alias .s='cd ~/Sandbox'
+alias .a='cd ~/Archives'
 
 # Easier navigation
 alias ..='cd ..'
@@ -26,9 +32,9 @@ alias .4='cd ../../../..'
 alias .5='cd ../../../../..'
 alias ~='cd ~/'
 
-# Notes
-alias notes='cd ~/personal-notes'
-alias worknotes='cd ~/work-notes'
+# Notes (single ~/Notes bucket; subfolders for work/personal)
+alias notes='cd ~/Notes'
+alias worknotes='cd ~/Notes/work'
 
 # Prompt if overwriting
 alias cp='cp -i'
