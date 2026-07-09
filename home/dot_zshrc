@@ -83,6 +83,9 @@ test -f ~/.zshrc.local && source ~/.zshrc.local
 # Secrets (created once by chezmoi from 1Password)
 test -f ~/.env && source ~/.env
 
+# Keep PATH entries unique — zsh dedups the tied `path` array on every change.
+typeset -U path PATH
+
 # Load functions (sourced — not symlinked to PATH)
 if [[ -d "$HOME/.config/zsh/functions" ]]; then
     for f in "$HOME/.config/zsh/functions"/*.sh; do
@@ -157,10 +160,6 @@ eval "$(mise activate zsh)"
 if command -v op >/dev/null 2>&1; then
     eval "$(op completion zsh)"; compdef _op op
 fi
-
-# Go
-export GOPATH=$HOME/go
-export PATH=$PATH:$GOPATH/bin
 
 # Deno
 if [[ -n "$DENO_INSTALL" ]]; then
