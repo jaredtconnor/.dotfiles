@@ -83,7 +83,10 @@ function Get-FilteredDir {
 }
 Set-Alias -Name lsf -Value Get-FilteredDir
 
+{{ if .workstation -}}
 # --- ghq + gwq + fzf navigation (repos + worktrees live under ~/Code) ---
+# Dev-workstation feature; gated to workstation hosts to mirror the zsh side
+# (see .chezmoiignore + $workstationHostnames in .chezmoi.toml.tmpl).
 # repo  : fuzzy-pick a cloned repo and cd in
 # clone : ghq-clone then cd in
 # wt    : fuzzy-pick a worktree and cd in (gwq shell-integration is unsupported
@@ -126,3 +129,4 @@ function wtl  { gwq list -g @args }
 function wts  { gwq status -g @args }
 function wtrm { gwq remove @args }
 function wtp  { gwq prune @args }
+{{ end -}}
