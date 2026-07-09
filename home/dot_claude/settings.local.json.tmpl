@@ -1,4 +1,9 @@
 {
+{{- if eq .chezmoi.os "windows" }}
+  "env": {
+    "CLAUDE_CODE_USE_POWERSHELL_TOOL": "1"
+  },
+{{- end }}
   "permissions": {
     "allow": [
       "Bash(just link:*)",
