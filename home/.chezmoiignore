@@ -113,6 +113,20 @@ Library/LaunchAgents/com.jared.helium-sync.plist
 .chezmoiscripts/run_onchange_after_helium-sync-bootstrap.sh
 {{- end }}
 
+{{- if not .workstation }}
+# Dev-workstation feature — home layout buckets + ghq/gwq repo navigation.
+# Applies ONLY on the personal dev machines (apollo, perseverance, curiosity);
+# every other host (servers and otherwise) skips it. See $workstationHostnames
+# in .chezmoi.toml.tmpl.
+.chezmoiscripts/create-home-layout.sh
+.chezmoiscripts/create-home-layout.ps1
+.chezmoiscripts/install-repo-tools.ps1
+.config/gwq/**
+.config/zsh/aliases/ghq.aliases.sh
+.config/zsh/functions/ghq.functions.sh
+.local/bin/dev-setup
+{{- end }}
+
 # Editor variants not currently used
 .config/lunarvim
 

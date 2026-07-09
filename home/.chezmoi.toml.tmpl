@@ -1,5 +1,8 @@
 {{- $work := false -}}
 {{- $serverHostnames := list "pioneer" "pve" "skylab" -}}
+{{- /* Personal dev machines: home layout + ghq/gwq repo tooling apply ONLY here. */ -}}
+{{- $workstationHostnames := list "apollo" "perseverance" "curiosity" -}}
+{{- $workstation := has .chezmoi.hostname $workstationHostnames -}}
 {{- $server := false -}}
 {{- if (env "CHEZMOI_SERVER") -}}
 {{-   $server = true -}}
@@ -37,6 +40,7 @@ sourceDir = {{ joinPath .chezmoi.homeDir ".dotfiles" | quote }}
 [data]
     server = {{ $server }}
     work = {{ $work }}
+    workstation = {{ $workstation }}
     personal_email = "jaredconnor@fastmail.com"
     work_email = "jared.connor@empyreansolutions.com"
     work_hostname = "Emp-JConnor"
