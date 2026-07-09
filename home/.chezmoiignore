@@ -89,6 +89,40 @@ AppData
 .chezmoiscripts/pi-agent-ux-patches.sh
 .chezmoiscripts/symlink-ai-mirror.sh
 .chezmoiscripts/windows-paths.sh
+
+# Unix-only shell surface — written but never used on Windows (pwsh is the
+# shell here; no zsh, no Homebrew). Trimmed so `chezmoi diff`/`apply` stays
+# focused on files this machine actually consumes. .bashrc/.bash_profile are
+# left managed because Git Bash on Windows still reads them.
+.zshrc
+.zprofile
+.zshenv
+.oh-my-zsh/**
+.zgenom/**
+.tmux.conf
+.gitmux.conf
+.tmux/**
+.config/zsh/**
+.config/homebrew/**
+.ssh/hosts
+# .local/bin: only the POSIX-shell helpers. git-difftool-auto / git-mergetool-auto
+# stay managed — the git config wires difftool/mergetool to them on every OS
+# (Windows runs them via Git's bundled sh). See dot_config/git/config.tmpl.
+.local/bin/clear-icon-cache
+.local/bin/cws
+.local/bin/dev-setup
+.local/bin/fcom
+.local/bin/fdd
+.local/bin/fjq
+.local/bin/fyr
+.local/bin/fzl
+.local/bin/happy-fleet
+.local/bin/helium-autosync
+.local/bin/manage-service-keys
+.local/bin/npmjs
+.local/bin/sesh-picker
+.local/bin/share-ssh-keys
+.local/bin/sync-notes
 {{- end }}
 
 {{- if ne .chezmoi.os "linux" }}
@@ -110,7 +144,9 @@ AppData
 .config/helium-sync
 .local/bin/helium-autosync
 Library/LaunchAgents/com.jared.helium-sync.plist
-.chezmoiscripts/run_onchange_after_helium-sync-bootstrap.sh
+# Target path, not the source name: chezmoi strips the run_onchange_after_
+# prefix and the .tmpl suffix before matching .chezmoiignore patterns.
+.chezmoiscripts/helium-sync-bootstrap.sh
 {{- end }}
 
 {{- if not .workstation }}
