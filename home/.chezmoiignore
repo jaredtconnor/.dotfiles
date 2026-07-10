@@ -80,6 +80,12 @@ AppData
 {{- end }}
 
 {{- if eq .chezmoi.os "windows" }}
+# Zed and herdr read %APPDATA% on Windows (see AppData/Roaming/{Zed,herdr}),
+# not the XDG paths. macOS/Linux use ~/.config for both. Same content is
+# shared via .chezmoitemplates; only the target location differs per OS.
+.config/zed/**
+.config/herdr/**
+
 # Bash scripts cannot execute on Windows
 .chezmoiscripts/create-env-from-1password.sh
 .chezmoiscripts/create-home-layout.sh
