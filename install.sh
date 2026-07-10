@@ -136,7 +136,7 @@ if is_dotbot_repo; then
         fi
     done
 
-    for d in nvim LazyVim fish mise starship.toml sesh alacritty wezterm kitty ghostty \
+    for d in nvim fish mise starship.toml sesh alacritty wezterm kitty ghostty \
         sketchybar aerospace karabiner raycast/scripts powershell git/githooks \
         Code/User ccstatusline zed; do
         [[ -L "$HOME/.config/$d" ]] && remove_dotbot_symlink "$HOME/.config/$d"

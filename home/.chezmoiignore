@@ -9,57 +9,18 @@
 
 {{- if $server }}
 # Server profile: keep infrastructure hosts intentionally small.
-# Managed surface should stay close to SSH + Git basics.
-.chezmoiscripts/**
-.agent-tooling/**
-.agents/**
-.claude/**
-.codex/**
-.cursor/**
-.oh-my-zsh/**
-.pi/**
-.skills-work/**
-.tmux/**
-.zgenom/**
-.bash_profile
-.bashrc
-.gitmux.conf
-.prettierrc.js
-.tmux.conf
-.zprofile
-.zshenv
-.zshrc
-.config/1Password/**
-.config/Code/**
-.config/Cursor/**
-.config/LazyVim/**
-.config/aerospace/**
-.config/alacritty/**
-.config/ccstatusline/**
-.config/espanso/**
-.config/fish/**
-.config/ghostty/**
-.config/gwq/**
-.config/homebrew/**
-.config/kitty/**
-.config/lunarvim/**
-.config/mise/**
-.config/nvchad-nvim/**
-.config/nvim/**
-.config/powershell/**
-.config/raycast/**
-.config/sesh/**
-.config/sketchybar/**
-.config/starship.toml
-.config/wezterm/**
-.config/zed/**
-.config/zsh/**
-.hammerspoon/**
-.local/**
-.ssh/jared-*.pub
-AppData/**
-Library/**
-windows-nvim-link.ps1
+# Allowlist — ignore everything, then re-include the SSH + Git basics.
+# New configs added to the repo stay off servers by default instead of
+# leaking until someone remembers to blocklist them.
+# Note: !-exceptions need their parent dirs re-included too (!.ssh before
+# !.ssh/config) — an ignored directory is pruned before its children match.
+**
+!.ssh
+!.ssh/config
+!.ssh/hosts
+!.config
+!.config/git
+!.config/git/**
 {{- end }}
 
 {{- if ne .chezmoi.os "darwin" }}

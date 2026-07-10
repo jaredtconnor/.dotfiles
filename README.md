@@ -24,7 +24,7 @@ On first run, chezmoi prompts for `work = true/false`. On work machines (`Emp-JC
 |---|---|
 | **Shell** | Zsh (rc, profile, env), Bash, Fish, PowerShell, Starship prompt |
 | **Shell config** | Aliases (6), path augmenters (6), functions (8 sourced + 7 executable) |
-| **Editors** | Neovim, LazyVim, VS Code (macOS), Zed |
+| **Editors** | Neovim, VS Code (macOS), Zed |
 | **Terminals** | Alacritty, Wezterm, Kitty, Ghostty |
 | **Tools** | Git (templated), tmux, sesh, gitmux, mise, prettier |
 | **macOS** | Hammerspoon, Sketchybar, Aerospace, Espanso, IINA, Raycast |
@@ -105,7 +105,6 @@ home/
   dot_zshrc                             # -> ~/.zshrc
   dot_config/zsh/                       # aliases/, paths/, functions/
   dot_config/nvim/                      # neovim config
-  dot_config/LazyVim/                   # lazyvim config
   dot_claude/                           # claude commands, hooks, settings
   dot_cursor/rules/                     # cursor AI rules
   Library/                              # macOS app configs (espanso, IINA, VS Code)

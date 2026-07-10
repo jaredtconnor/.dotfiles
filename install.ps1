@@ -72,7 +72,7 @@ if (Test-Path $dotbotConf) {
     }
 
     # .config subdirs
-    @("nvim", "LazyVim", "powershell", "ghostty", "Code/User", "zed") | ForEach-Object {
+    @("nvim", "powershell", "ghostty", "Code/User", "zed") | ForEach-Object {
         Remove-DotbotLink (Join-Path $env:USERPROFILE ".config" $_)
     }
 
