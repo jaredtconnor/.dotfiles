@@ -67,6 +67,46 @@ sync-all: sync-force
     echo ""
     printf '\033[1;34mSummary: %d ok, %d failed, %d skipped, %d self\033[0m\n' "$ok" "$fail" "$skip" "$selfskip"
 
+# Force-apply chezmoi on one configured host (e.g. `just sync-host apollo`)
+sync-host HOST:
+    #!/usr/bin/env bash
+    hosts_file="{{ hosts_file }}"
+    host="{{ HOST }}"
+    if [[ ! -f "$hosts_file" ]]; then
+        echo "No hosts file at $hosts_file"
+        exit 1
+    fi
+
+    configured=0
+    while IFS= read -r line; do
+        candidate="${line%%#*}"
+        candidate="${candidate// /}"
+        [[ -z "$candidate" ]] && continue
+        if [[ "$candidate" == "$host" ]]; then
+            configured=1
+            break
+        fi
+    done < "$hosts_file"
+    if [[ $configured -ne 1 ]]; then
+        echo "Unknown host '$host'. Add it to $hosts_file before syncing it."
+        exit 1
+    fi
+
+    self="$(hostname -s | tr '[:upper:]' '[:lower:]')"
+    if [[ "$(echo "$host" | tr '[:upper:]' '[:lower:]')" == "$self" ]]; then
+        just sync-force
+        exit $?
+    fi
+    if ! ssh -n -o ConnectTimeout=5 -o BatchMode=yes "$host" true 2>/dev/null; then
+        echo "$host is unreachable or needs password authentication"
+        exit 1
+    fi
+
+    output=$(ssh -n "$host" 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"; if [ ! -d "$HOME/.dotfiles/.git" ]; then echo "no ~/.dotfiles repo -- run install.sh on this host first"; exit 1; fi; cd "$HOME/.dotfiles" && git pull --ff-only origin main 2>/dev/null; chezmoi init --no-tty --source "$HOME/.dotfiles" 2>&1; chezmoi apply --no-tty --force --refresh-externals 2>&1' 2>&1)
+    rc=$?
+    [[ -n "$output" ]] && echo "$output"
+    exit $rc
+
 # Show what chezmoi would change
 status:
     @chezmoi diff || true
