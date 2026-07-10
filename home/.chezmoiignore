@@ -76,6 +76,7 @@ Library
 # Windows-only
 .config/powershell
 AppData
+.chezmoiscripts/*.ps1
 {{- end }}
 
 {{- if eq .chezmoi.os "windows" }}
