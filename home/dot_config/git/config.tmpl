@@ -3,7 +3,11 @@
     ~/.config/chezmoi/chezmoi.toml by `chezmoi init`).
 
     Identity: on Emp-JConnor, renders work email + useConfigOnly = true.
-    Everywhere else, renders personal email. No includeIf blocks needed.
+    Everywhere else, renders personal email.
+
+    One conditional include, for ~/.dotfiles only. Hostname gating cannot
+    express "this repo on every machine", and this repo must always push as
+    the personal address. Every other repo stays hostname-gated.
 
     Aliases: union of the old .gitconfig, gitconfig_shared, and
     set-gitconfig.sh. Duplicates resolved in favour of gitconfig_shared
@@ -18,6 +22,11 @@
 {{- else }}
     email = jaredconnor@fastmail.com
 {{- end }}
+
+# Must sit after [user] so it wins for matching repos. Case-insensitive so a
+# C:/ vs c:/ drive spelling on Windows still matches.
+[includeIf "gitdir/i:~/.dotfiles/"]
+    path = ~/.config/git/config.personal
 
 [init]
     defaultBranch = main

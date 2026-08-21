@@ -28,7 +28,7 @@ On first run, chezmoi prompts for `work = true/false`. On work machines (`Emp-JC
 | **Terminals** | Alacritty, Wezterm, Kitty, Ghostty |
 | **Tools** | Git (templated), tmux, sesh, gitmux, mise, prettier |
 | **macOS** | Hammerspoon, Sketchybar, Aerospace, Espanso, IINA, Raycast |
-| **AI tooling** | Claude Code (settings, commands, hooks), Cursor rules, ccstatusline |
+| **AI tooling** | Claude Code (settings, commands, hooks), Cursor rules, ccstatusline, OMP global instructions (`~/.omp/agent/AGENTS.md`) |
 | **SSH** | Templated config with GitHub identity switching + homelab hosts |
 | **Secrets** | `.env` with zero-valued exports (1Password integration planned) |
 
@@ -181,7 +181,7 @@ cd ~/.dotfiles
 
 ## Design Decisions
 
-1. **Hostname-only gating.** No `includeIf gitdir:` blocks. Identity is keyed on machine, not repo location.
+1. **Hostname gating, with one exception.** Identity is keyed on machine, not repo location. The single `includeIf gitdir:` block covers `~/.dotfiles` itself, which pushes as `jaredconnor@fastmail.com` on every machine including work. See `dot_config/git/config.personal`.
 2. **Reusable tooling plus work overlay.** `agent-tooling.git` is installed everywhere, with a work-only overlay repo on work machines. This keeps public/personal assets separate from work-internal content.
 3. **VS Code as difftool/mergetool.** Git uses `code --wait --diff` and `code --wait --merge`. Delta handles terminal diffs with the Visual Studio Dark+ theme.
 4. **Karabiner excluded.** Managed manually outside chezmoi due to its TypeScript build pipeline.
