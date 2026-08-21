@@ -116,6 +116,23 @@ remove_stale_symlink() {
     fi
 }
 
+# Prune links whose source is gone. Upstream packs delete and rename skills
+# (mattpocock dropped 7 in one fast-forward), which would otherwise leave dead
+# links that agents still enumerate. Only symlinks are considered, and only
+# those whose target no longer resolves, so no real file can be lost.
+prune_dead_links() {
+    local dir link
+    for dir in "$@"; do
+        [ -d "$dir" ] || continue
+        for link in "$dir"/*; do
+            [ -L "$link" ] || continue
+            [ -e "$link" ] && continue
+            rm "$link"
+            CHANGED=1
+        done
+    done
+}
+
 link_from() {
     local root="$1"
     local role="${2:-canonical}"
@@ -194,6 +211,11 @@ fi
 {{ if .work -}}
 link_from "$HOME/.skills-work" "overlay"
 {{- end }}
+
+prune_dead_links \
+    "$CLAUDE_SKILLS" "$CLAUDE_AGENTS" "$CLAUDE_COMMANDS" "$CLAUDE_HOOKS" \
+    "$CURSOR_SKILLS" "$CURSOR_AGENTS" "$CODEX_SKILLS" "$PI_SKILLS" "$PI_PROMPTS" \
+    "$DOTAGENTS_SKILLS" "$DOTAGENTS_AGENTS" "$DOTAGENTS_COMMANDS" "$DOTAGENTS_HOOKS"
 
 if [[ "$CHANGED" -gt 0 ]]; then
     echo "AI skills/agents mirror refreshed"

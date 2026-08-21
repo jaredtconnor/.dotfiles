@@ -57,5 +57,27 @@ foreach ($root in $roots) {
     }
 }
 
+# Prune junctions whose source is gone. Upstream packs delete and rename skills
+# (mattpocock dropped 7 in one fast-forward), which would otherwise leave dead
+# links that agents still enumerate. Only reparse points are removed, never a
+# real directory, and only dangling ones, so there is no target left to lose.
+function Remove-DeadJunctions([string[]]$dirs) {
+    $removed = 0
+    foreach ($d in $dirs) {
+        if (-not (Test-Path $d)) { continue }
+        foreach ($e in (Get-ChildItem -LiteralPath $d -Directory -Force -ErrorAction SilentlyContinue)) {
+            if (-not $e.LinkType) { continue }
+            $t = [string]$e.Target
+            if ($t -and (Test-Path -LiteralPath $t)) { continue }
+            Remove-Item -LiteralPath $e.FullName -Force
+            $removed++
+        }
+    }
+    return $removed
+}
+
+$pruned = Remove-DeadJunctions $skillDests
+
 if ($changed -gt 0) { Write-Host "AI skills mirror refreshed ($changed junctions)" }
+if ($pruned -gt 0) { Write-Host "Pruned $pruned dead skill junctions" }
 {{- end }}

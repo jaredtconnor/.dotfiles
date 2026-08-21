@@ -77,23 +77,43 @@
 # -----------------------------------------------------------------------------
 # External skill packs. The registry is owned by agent-tooling
 # (~/.agent-tooling/external-skills.json) so the source list is versioned with
-# the tooling itself. chezmoi reads it here and clones each entry as a managed
-# git-repo external under ~/.skills-external/<name>; the mirror script then
-# projects their skills into every agent runtime. A bare "owner/repo" source is
-# expanded to a GitHub HTTPS URL; anything containing "://" is used verbatim.
+# the tooling itself. That same "source" string is also fed to `npx skills add`
+# by scripts/install-agent-skills.sh, so it has to stay in whatever form that
+# CLI accepts. Three shapes are handled here:
+#
+#   owner/repo                        -> git-repo clone of the whole repo
+#   scheme://.../repo(.git)           -> git-repo clone, url used verbatim
+#   https://host/o/r/tree/REF/SUBDIR  -> archive of just SUBDIR
+#
+# The third shape is a monorepo subdirectory (pstack lives in cursor/plugins).
+# git cannot clone a subdirectory, so those become tarball archives filtered to
+# the subdir. include patterns match pre-strip archive paths, and the tarball
+# root is one component, hence stripComponents = 1 + depth(SUBDIR).
 # NOTE: the manifest only exists once .agent-tooling has been cloned, so on a
 # brand-new machine these entries appear on the *second* `chezmoi apply`.
 # -----------------------------------------------------------------------------
 {{ $manifest := printf "%s/.agent-tooling/external-skills.json" .chezmoi.homeDir -}}
 {{ if stat $manifest -}}
 {{   range (include $manifest | fromJson).sources -}}
-{{     $url := .source -}}
-{{     if not (contains "://" .source) -}}{{ $url = printf "https://github.com/%s.git" .source -}}{{ end -}}
+{{     $parts := splitList "/" (trimSuffix "/" .source) -}}
+{{     if and (contains "://" .source) (has "tree" $parts) -}}
+{{       $repo := printf "%s/%s" (index $parts 3) (index $parts 4) -}}
+{{       $ref := index $parts 6 -}}
+{{       $subdir := join "/" (slice $parts 7) -}}
+[".skills-external/{{ .name }}"]
+    type = "archive"
+    url = "https://github.com/{{ $repo }}/archive/{{ $ref }}.tar.gz"
+    stripComponents = {{ add 1 (len (slice $parts 7)) }}
+    include = ["*/{{ $subdir }}/**"]
+    refreshPeriod = "168h"
+{{     else -}}
+{{       $url := .source -}}
+{{       if not (contains "://" .source) -}}{{ $url = printf "https://github.com/%s.git" .source -}}{{ end -}}
 [".skills-external/{{ .name }}"]
     type = "git-repo"
     url = "{{ $url }}"
     refreshPeriod = "168h"
-
+{{     end }}
 {{   end -}}
 {{ end -}}
 
