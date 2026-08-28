@@ -33,7 +33,11 @@
         },
         "omp": {
             "type": "custom",
+{{- if eq .chezmoi.os "windows" }}
+            "command": "C:\\Users\\JaredConnor\\AppData\\Local\\omp\\omp.exe",
+{{- else }}
             "command": "/Users/jaredconnor/.bun/bin/omp",
+{{- end }}
             "args": ["acp"],
             "env": {}
         }
