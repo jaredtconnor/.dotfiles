@@ -6,16 +6,19 @@
     them. `pi install` without -l edits packages here, so pin new packages in
     this file instead.
 
-    "skills": ["!skills/**"] keeps the AI mirror's skills (~/.pi/agent/skills
-    and ~/.agents/skills) out of every prompt. Package skills still load.
-    Re-enable one with "+skills/<name>".
+    Skills and prompt templates come straight from ~/.agent-tooling and, on
+    work machines, ~/.agent-tooling-work (commands/ become /prompts). The
+    "!skills/**" and "!prompts/**" entries drop what Pi would auto-discover
+    from the AI mirror (~/.pi/agent/skills, ~/.pi/agent/prompts and
+    ~/.agents/skills, which also holds the third-party packs), so each skill
+    loads once and the packs stay out of every prompt. Package skills still
+    load.
 */ -}}
 {{- $managed := `{
   "defaultProvider": "anthropic",
   "defaultModel": "claude-opus-5-5",
   "theme": "github-dark-default",
   "compaction": { "enabled": true, "reserveTokens": 16384 },
-  "skills": ["!skills/**"],
   "packages": [
     "npm:cc-safety-net@2.7.10",
     { "source": "npm:pi-subagents@0.90.0" },
@@ -31,4 +34,14 @@
     }
   }
 }` | fromJson -}}
+{{- $skills := list "!skills/**" }}
+{{- $prompts := list "!prompts/**" }}
+{{- $roots := list (joinPath .chezmoi.homeDir ".agent-tooling") }}
+{{- if .work }}{{ $roots = append $roots (joinPath .chezmoi.homeDir ".agent-tooling-work") }}{{ end }}
+{{- range $roots }}
+{{-   if stat (joinPath . "skills") }}{{ $skills = append $skills (joinPath . "skills") }}{{ end }}
+{{-   if stat (joinPath . "commands") }}{{ $prompts = append $prompts (joinPath . "commands") }}{{ end }}
+{{- end }}
+{{- $_ := set $managed "skills" $skills }}
+{{- $_ := set $managed "prompts" $prompts }}
 {{ mergeOverwrite (fromJson (.chezmoi.stdin | default "{}")) $managed | toPrettyJson "  " }}
