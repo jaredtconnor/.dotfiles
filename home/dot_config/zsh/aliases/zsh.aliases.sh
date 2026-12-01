@@ -46,6 +46,9 @@ hs() { history | grep -i "$1"; }
 # Pi: some hosts inject an `alias pi=...` before this file loads, which would
 # shadow the pi binary. Skill filtering lives in ~/.pi/agent/settings.json.
 unalias pi 2>/dev/null
+# pi-powerline-footer only detects iTerm, WezTerm, Kitty, Ghostty and
+# Alacritty; the Zed and VS Code terminals use Nerd Fonts here too.
+export POWERLINE_NERD_FONTS=1
 
 # Code editor
 alias ca='code -a'

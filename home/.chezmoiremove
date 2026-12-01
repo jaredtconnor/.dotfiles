@@ -25,7 +25,19 @@ Library/LaunchAgents/com.jared.sync-notes.plist
 .pi/agent/SETUP.md
 .pi/agent/assets
 .pi/agent/bin/package.json
-.pi/agent/extensions
+.pi/agent/extensions/ask-user
+.pi/agent/extensions/background-terminals
+.pi/agent/extensions/copy-all
+.pi/agent/extensions/file-search
+.pi/agent/extensions/firecrawl-search
+.pi/agent/extensions/git-info
+.pi/agent/extensions/model-info
+.pi/agent/extensions/shared
+.pi/agent/extensions/spark-strict-tools
+.pi/agent/extensions/subagents
+.pi/agent/extensions/summaries
+.pi/agent/extensions/ui-customization
+.pi/agent/extensions/workflows
 .pi/agent/node_modules
 .pi/agent/package.json
 .pi/agent/package-lock.json
@@ -33,3 +45,7 @@ Library/LaunchAgents/com.jared.sync-notes.plist
 .pi/agent/skills/subagents
 .pi/agent/tsconfig.json
 {{- end }}
+
+# github-dark-default: the lean build's first theme, replaced by the
+# @inobit/pi-themes tokyonight pair.
+.pi/agent/themes/github-dark-default.json

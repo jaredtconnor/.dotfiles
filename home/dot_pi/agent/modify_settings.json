@@ -17,15 +17,24 @@
 {{- $managed := `{
   "defaultProvider": "anthropic",
   "defaultModel": "claude-opus-5-5",
-  "theme": "github-dark-default",
+  "theme": "tokyonight-day/tokyonight",
   "compaction": { "enabled": true, "reserveTokens": 16384 },
   "packages": [
     "npm:cc-safety-net@2.7.10",
     { "source": "npm:pi-subagents@0.90.0" },
     { "source": "npm:pi-lens@4.5.3", "skills": [] },
     { "source": "npm:@plannotator/pi-extension@0.28.65", "skills": [] },
-    "npm:pi-tool-display@0.3.6"
+    "npm:pi-tool-display@0.3.6",
+    "npm:pi-powerline-footer@0.20.2",
+    "npm:@inobit/pi-themes@0.2.0"
   ],
+  "powerline": {
+    "preset": "default",
+    "welcome": false,
+    "customItems": [{ "id": "pi-lens-lsp" }],
+    "disabledSegments": ["custom:pi-lens-lsp"]
+  },
+  "workingVibe": "off",
   "subagents": {
     "defaultModel": "anthropic/claude-sonnet-5-5",
     "agentOverrides": {

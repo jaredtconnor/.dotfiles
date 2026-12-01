@@ -635,6 +635,8 @@
   // ============================================================
   "terminal.integrated.fontFamily": "'JetBrainsMono Nerd Font', 'RobotoMono Nerd Font', Menlo, Monaco, 'Courier New', monospace",
   "terminal.integrated.fontSize": 11,
+  // Render terminal colors as sent (default 4.5 shifts TUI theme colors).
+  "terminal.integrated.minimumContrastRatio": 1,
   "terminal.integrated.enableMultiLinePasteWarning": "never",
   "terminal.integrated.persistentSessionReviveProcess": "never",
 

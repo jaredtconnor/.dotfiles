@@ -3,6 +3,9 @@
 
 # Env (set early so tools pick them up)
 $env:GIT_SSH = "C:\Windows\system32\OpenSSH\ssh.exe"
+# Every terminal here uses a Nerd Font, but pi-powerline-footer only detects
+# iTerm, WezTerm, Kitty, Ghostty and Alacritty.
+$env:POWERLINE_NERD_FONTS = "1"
 
 # Load chezmoi-rendered POSIX env exports into PowerShell.
 $envFile = Join-Path $HOME ".env"

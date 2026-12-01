@@ -1,0 +1,17 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+    pi-tool-display reads its config from here (not settings.json). Pins the
+    "balanced" preset: read, MCP and bash results show a one-line summary,
+    grep/find/ls show match counts. diffViewMode stays "auto", which splits
+    diffs at 120+ columns. Other keys, such as ones changed in /tool-display,
+    are kept.
+*/ -}}
+{{- $managed := `{
+  "readOutputMode": "summary",
+  "searchOutputMode": "count",
+  "mcpOutputMode": "summary",
+  "bashOutputMode": "summary",
+  "previewLines": 8,
+  "bashCollapsedLines": 10
+}` | fromJson -}}
+{{ mergeOverwrite (fromJson (.chezmoi.stdin | default "{}")) $managed | toPrettyJson "  " }}
