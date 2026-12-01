@@ -70,19 +70,13 @@
     refreshPeriod = "720h"
 
 # -----------------------------------------------------------------------------
-# Tool-specific agent runtimes + AI tooling. Both live on the private forgejo,
-# so they only apply when a private companion supplies forgejo_base. A public
-# checkout (no companion, and typically no network route to forgejo) skips
-# them instead of rendering a broken "/agent-tooling.git" URL. Repos keep their
-# natural checkout paths; the mirror script flat-links reusable pieces into
-# agent runtime directories.
+# AI tooling. Lives on the private forgejo, so it only applies when a private
+# companion supplies forgejo_base. A public checkout (no companion, and
+# typically no network route to forgejo) skips it instead of rendering a broken
+# "/agent-tooling.git" URL. Repos keep their natural checkout paths; the mirror
+# script flat-links reusable pieces into agent runtime directories.
 # -----------------------------------------------------------------------------
 {{ if .forgejo_base -}}
-[".pi/agent"]
-    type = "git-repo"
-    url = "{{ .forgejo_base }}/pi-agent-setup.git"
-    refreshPeriod = "168h"
-
 [".agent-tooling"]
     type = "git-repo"
     url = "{{ .forgejo_base }}/agent-tooling.git"

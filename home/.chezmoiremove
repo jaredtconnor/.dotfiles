@@ -6,3 +6,30 @@ Library/LaunchAgents/com.jared.sync-notes.plist
 
 # ~/bin PATH entry: Dotbot-era script dir, replaced by ~/.local/bin.
 .config/zsh/paths/scripts.path.sh
+
+# pi-agent-setup: the davis7dotsh/my-pi-setup fork that was a git-repo external
+# at ~/.pi/agent, replaced by the lean build under dot_pi/agent. Only listed
+# while a fork-only file is still there, so a later managed AGENTS.md or own
+# extensions are safe, and an apply that fails halfway retries the rest.
+# Pi's own state (auth.json, sessions/, npm/, bin/, install/) stays.
+{{- $pi := joinPath .chezmoi.homeDir ".pi" "agent" }}
+{{- if or (stat (joinPath $pi ".git")) (stat (joinPath $pi "FORK.md")) (stat (joinPath $pi "tsconfig.json")) (stat (joinPath $pi "extensions" "workflows")) }}
+.pi/agent/.git
+.pi/agent/.env.example
+.pi/agent/.gitignore
+.pi/agent/.prettierrc.json
+.pi/agent/AGENTS.md
+.pi/agent/FORK.md
+.pi/agent/LICENSE
+.pi/agent/README.md
+.pi/agent/SETUP.md
+.pi/agent/assets
+.pi/agent/bin/package.json
+.pi/agent/extensions
+.pi/agent/node_modules
+.pi/agent/package.json
+.pi/agent/package-lock.json
+.pi/agent/skills/background-terminals
+.pi/agent/skills/subagents
+.pi/agent/tsconfig.json
+{{- end }}

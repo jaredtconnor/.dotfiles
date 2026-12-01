@@ -83,7 +83,7 @@ any machine:  edit -> commit -> push to Forgejo
 
 `.forgejo/workflows/fleet-sync.yml` is in all three repos, plus `life-ops`, whose copy narrows `FLEET_SYNC_HOSTS` to the Hermes host, the only host that clones it. It runs on the runner that can reach every VLAN, and `scripts/fleet-sync.sh` SSHes to every host at once with a dedicated key. On each host that key is pinned in `authorized_keys` to one command, `sync-chezmoi.sh --unattended`, so the key can do nothing except make a host pull from Forgejo and apply.
 
-An SSH session can't use the 1Password agent, so each Mac in the fleet pulls with its own read-only Forgejo deploy key, `~/.ssh/dotfiles-deploy`. It's registered on `dotfiles`, `dotfiles-private`, `agent-tooling` and `pi-agent-setup` (and on `life-ops` for the Hermes host only), and only `--unattended` uses it (via `GIT_SSH_COMMAND`), so pushes still go through 1Password. To add a Mac: `manage-service-keys new --host <mac> --type dotfiles`, then add the `.pub` as a read-only deploy key on those four repos.
+An SSH session can't use the 1Password agent, so each Mac in the fleet pulls with its own read-only Forgejo deploy key, `~/.ssh/dotfiles-deploy`. It's registered on `dotfiles`, `dotfiles-private` and `agent-tooling` (and on `life-ops` for the Hermes host only), and only `--unattended` uses it (via `GIT_SSH_COMMAND`), so pushes still go through 1Password. To add a Mac: `manage-service-keys new --host <mac> --type dotfiles`, then add the `.pub` as a read-only deploy key on those three repos.
 
 An unattended sync never prompts and never overwrites a file you edited on that host. It applies everything else, lists the edited files, and leaves them for a `just sync` there. The run fails only when a reachable host failed. Hosts that are asleep are listed and caught up by the nightly run. Third-party skill packs change upstream, not by a push, so the nightly run is also what picks them up.
 
@@ -206,7 +206,7 @@ install.sh / install.ps1
         ├── Externals: companion, zsh frameworks, tmux plugins, agent tooling
         ├── Templates + managed files for this profile
         └── run_after: 1Password ~/.env, OMP install, AI tooling symlinks,
-                       Pi agent deps, SSH pub-key hints, mise setup
+                       SSH pub-key hints, mise setup
 ```
 
 ### Source Layout
@@ -237,6 +237,7 @@ home/
   dot_config/zsh/                       # aliases/, paths/, functions/
   dot_config/nvim/                      # Neovim
   dot_claude/                           # Claude Code commands, hooks, settings
+  dot_pi/agent/                         # Pi: pinned settings, plan-mode config, theme
   dot_omp/                              # OMP global agent instructions
   dot_local/bin/                        # helper executables
   Library/                              # macOS app configs
@@ -255,7 +256,6 @@ Defined in `.chezmoiexternal.toml.tmpl` and refreshed weekly by `chezmoi apply` 
 | oh-my-zsh, zgenom | `~/.oh-my-zsh`, `~/.zgenom` | Non-server |
 | tmux-sensible, -resurrect, -continuum, -fzf-url, vim-tmux-navigator | `~/.tmux/plugins/` | Non-server |
 | NvChad starter | `~/.config/nvchad-nvim` | Non-server |
-| `pi-agent-setup` (Forgejo, fork of [davis7dotsh/my-pi-setup](https://github.com/davis7dotsh/my-pi-setup)) | `~/.pi/agent` | Non-server, with companion |
 | `agent-tooling` (Forgejo, public mirror on GitHub) | `~/.agent-tooling` | Non-server, with companion |
 | `life-ops` (Forgejo, private) | `~/.life-ops` | Hermes host only (`identity.hermes_host`) |
 | Skill packs from `~/.agent-tooling/external-skills.json` | `~/.skills-external/<name>` | Non-server; appear on the second apply of a new machine |
@@ -267,7 +267,7 @@ To force a refresh: `just refresh-externals`. It runs `chezmoi apply --refresh-e
 
 Reusable AI tooling lives in `agent-tooling`, with third-party skill packs in `~/.skills-external` and work-only content in the `~/.agent-tooling-work` overlay. `run_after_symlink-ai-mirror.sh` flat-symlinks skills, agents, commands, and hooks from those sources into Claude Code, Cursor, Codex, Pi, and `~/.agents`. It also prunes dead links. When a workflow exists as both a command and a skill, only the command is exported, so it appears once as a slash entry.
 
-Pi's own setup is the `pi-agent-setup` external at `~/.pi/agent`, a fork of davis7dotsh/my-pi-setup (extensions for subagents, workflows, background terminals, `fd`/`rg`, Firecrawl search, and a GitHub-dark theme; see its FORK.md). The external brings only source. `run_after_pi-agent-setup.sh` runs `npm ci` in the repo and each extension whenever a lockfile changes, and sets the theme on hosts that haven't picked one. Pi itself is not installed by chezmoi, and the setup needs pi 1.5 or later. The zsh `pi` wrapper passes `--no-skills` to keep the mirrored skills out of context, but it still loads the setup's two skills.
+Pi is a stock install plus five pinned packages, managed under `home/dot_pi/agent/`: cc-safety-net (command and secret-file guard), pi-subagents, pi-lens (LSP and linters on edit), Plannotator (plan mode) and pi-tool-display. `modify_settings.json` pins the model, compaction, packages, and subagent model tiering on every apply, and keeps the keys Pi writes itself. Pi installs the packages on its next start. `"skills": ["!skills/**"]` keeps the mirrored skills in `~/.pi/agent/skills` and `~/.agents/skills` out of every prompt; add `"+skills/<name>"` to that list to load one. `plannotator.json` sets the plan-phase tools, and the github-dark-default theme comes from davis7dotsh/my-pi-setup (MIT). Pi itself is not installed by chezmoi: use the pi.dev installer or `npm install -g --ignore-scripts @earendil-works/pi-coding-agent`.
 
 Personal-life skills for Hermes (planning, goals) live in the private `life-ops` repo instead. Only the Hermes host clones it, and Hermes loads `~/.life-ops/skills` through `skills.external_dirs` in its config. Those skills are not mirrored into the coding agents.
 

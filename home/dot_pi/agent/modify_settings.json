@@ -1,0 +1,34 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+    Pi user settings for the lean build (Lean Pi Build Spec, Dec 2026). The keys
+    below are pinned on every apply; keys Pi writes itself (lastChangelogVersion
+    and anything set in /settings that isn't listed here) are kept as Pi left
+    them. `pi install` without -l edits packages here, so pin new packages in
+    this file instead.
+
+    "skills": ["!skills/**"] keeps the AI mirror's skills (~/.pi/agent/skills
+    and ~/.agents/skills) out of every prompt. Package skills still load.
+    Re-enable one with "+skills/<name>".
+*/ -}}
+{{- $managed := `{
+  "defaultProvider": "anthropic",
+  "defaultModel": "claude-opus-5-5",
+  "theme": "github-dark-default",
+  "compaction": { "enabled": true, "reserveTokens": 16384 },
+  "skills": ["!skills/**"],
+  "packages": [
+    "npm:cc-safety-net@2.7.10",
+    { "source": "npm:pi-subagents@0.90.0" },
+    { "source": "npm:pi-lens@4.5.3", "skills": [] },
+    { "source": "npm:@plannotator/pi-extension@0.28.65", "skills": [] },
+    "npm:pi-tool-display@0.3.6"
+  ],
+  "subagents": {
+    "defaultModel": "anthropic/claude-sonnet-5-5",
+    "agentOverrides": {
+      "oracle": { "model": "anthropic/claude-opus-5-5" },
+      "reviewer": { "model": "anthropic/claude-opus-5-5" }
+    }
+  }
+}` | fromJson -}}
+{{ mergeOverwrite (fromJson (.chezmoi.stdin | default "{}")) $managed | toPrettyJson "  " }}
