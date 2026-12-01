@@ -18,6 +18,9 @@
     "cli_default_open_behavior": "existing_window",
     "code_lens": "on",
     "agent_servers": {
+        "pi-acp": {
+            "type": "registry"
+        },
         "cursor": {
             "type": "registry"
         },
@@ -106,7 +109,7 @@
         "quick_actions": true
     },
     "project_panel": {
-        "dock": "right",
+        "dock": "left",
         "git_status": true
     },
     "tab_bar": {
@@ -124,6 +127,10 @@
     // ----------------------------------------------
     "agent": {
         "default_profile": "write",
+        "dock": "right",
+        "threads_sidebar": {
+            "position": "right"
+        },
         "default_model": {
             "provider": "anthropic",
             "model": "claude-opus-4-5-latest"
