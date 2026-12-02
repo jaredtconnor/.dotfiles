@@ -19,6 +19,10 @@
     "code_lens": "on",
     "agent_servers": {
         "pi-acp": {
+            "default_config_options": {
+                "thought_level": "high",
+                "model": "anthropic/claude-opus-5-5"
+            },
             "type": "registry"
         },
         "cursor": {
@@ -98,6 +102,21 @@
     "icon_theme": "VSCode Icons for Zed (Dark Official Icons)",
     "buffer_font_size": 12,
     "ui_font_size": 14,
+    // Agent panel: tool-call labels are hardcoded to 13px + text.muted, while agent
+    // prose uses agent_ui_font_size + text. A larger prose size plus a dimmer
+    // text.muted (below) makes replies stand apart from tool chatter.
+    "agent_ui_font_size": 15,
+    "agent_buffer_font_size": 13,
+    // No agent_panel.* theme tokens exist yet (zed#53162 / closed PR #62823), so these
+    // overrides are global. Values are JetBrains' own infoForeground / border greys.
+    "theme_overrides": {
+        "JetBrains Islands Dark": {
+            // Tool-call labels, thinking blocks, and muted UI text (theme default #b0b1b3)
+            "text.muted": "#868a91",
+            // Tool cards and user message boxes (theme default #26282c, near-invisible)
+            "border": "#43454a"
+        }
+    },
     "relative_line_numbers": "enabled",
     "cursor_blink": true,
     "scrollbar": {
@@ -128,6 +147,10 @@
     "agent": {
         "default_profile": "write",
         "dock": "right",
+        // Collapse tool output so the thread reads as prose; click a card to expand it.
+        "expand_edit_card": false,
+        "expand_terminal_card": false,
+        "thinking_display": "always_collapsed",
         "threads_sidebar": {
             "position": "right"
         },
