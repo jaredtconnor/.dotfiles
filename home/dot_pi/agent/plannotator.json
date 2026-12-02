@@ -1,7 +1,0 @@
-{
-  "phases": {
-    "planning": {
-      "activeTools": ["read", "grep", "find", "ls", "plannotator_submit_plan"]
-    }
-  }
-}
