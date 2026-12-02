@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+{{/*
+    Installs npm dependencies for the vendored Pi extensions under
+    ~/.pi/agent/extensions that ship a package.json (chezmoi copies the source
+    but not node_modules). Re-runs when a lockfile changes; the hashes below
+    are part of the rendered script. Skips quietly when npm or the extension is
+    missing (e.g. server profile).
+*/}}
+# background-terminals lock: {{ include "dot_pi/agent/extensions/background-terminals/package-lock.json" | sha256sum }}
+set -euo pipefail
+
+if ! command -v npm >/dev/null 2>&1; then
+    echo "pi-extension-deps: npm not found, skipping" >&2
+    exit 0
+fi
+
+for dir in "$HOME/.pi/agent/extensions/background-terminals"; do
+    [[ -f "$dir/package-lock.json" ]] || continue
+    echo "pi-extension-deps: npm ci in ${dir/#"$HOME"/\~}"
+    npm ci --prefix "$dir" --omit=dev --ignore-scripts --no-audit --no-fund --loglevel=error ||
+        echo "pi-extension-deps: npm ci failed in $dir; rerun it by hand" >&2
+done

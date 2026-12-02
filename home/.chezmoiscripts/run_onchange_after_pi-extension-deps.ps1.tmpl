@@ -1,0 +1,22 @@
+# Windows counterpart to run_onchange_after_pi-extension-deps.sh. Installs npm
+# dependencies for the vendored Pi extensions under ~/.pi/agent/extensions that
+# ship a package.json (chezmoi copies the source but not node_modules). Re-runs
+# when a lockfile changes; the hash below is part of the rendered script.
+#
+# background-terminals lock: {{ include "dot_pi/agent/extensions/background-terminals/package-lock.json" | sha256sum }}
+
+if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
+    Write-Host "pi-extension-deps: npm not found, skipping"
+    exit 0
+}
+
+foreach ($dir in @("$HOME\.pi\agent\extensions\background-terminals")) {
+    if (-not (Test-Path "$dir\package-lock.json")) { continue }
+    Write-Host "pi-extension-deps: npm ci in $dir"
+    npm ci --prefix "$dir" --omit=dev --ignore-scripts --no-audit --no-fund --loglevel=error
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning "pi-extension-deps: npm ci failed in $dir; rerun it by hand"
+    }
+}
+
+exit 0

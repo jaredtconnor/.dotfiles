@@ -5,8 +5,21 @@
     grep/find/ls show match counts. diffViewMode stays "auto", which splits
     diffs at 120+ columns. Other keys, such as ones changed in /tool-display,
     are kept.
+
+    read, grep and edit belong to pi-hashline-edit-pro (anchored read/grep,
+    built-in edit disabled); both extensions registering read/grep stops Pi
+    from loading hashline, so tool-display leaves them alone.
 */ -}}
 {{- $managed := `{
+  "registerToolOverrides": {
+    "read": false,
+    "grep": false,
+    "edit": false,
+    "find": true,
+    "ls": true,
+    "bash": true,
+    "write": true
+  },
   "readOutputMode": "summary",
   "searchOutputMode": "count",
   "mcpOutputMode": "summary",
