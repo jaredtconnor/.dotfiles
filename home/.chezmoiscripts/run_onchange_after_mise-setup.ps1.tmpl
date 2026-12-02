@@ -21,4 +21,11 @@ if ($LASTEXITCODE -eq 0) {
     Write-Warning "mise install had failures (see above) -- run 'mise install' manually to retry."
 }
 
+# Shims serve non-interactive callers (editors, scripts) that never run
+# `mise activate`; rebuild them so new versions and tools are reachable.
+mise reshim
+if ($LASTEXITCODE -ne 0) {
+    Write-Warning "mise reshim failed -- run 'mise reshim' manually."
+}
+
 exit 0

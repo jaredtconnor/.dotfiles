@@ -154,8 +154,6 @@ if type brew &>/dev/null; then
     compinit
 fi
 
-eval "$(mise activate zsh)"
-
 # 1Password completions
 if command -v op >/dev/null 2>&1; then
     eval "$(op completion zsh)"; compdef _op op
@@ -175,6 +173,10 @@ bindkey -s ^a "nvims\n"
 [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
+
+# After every PATH change above, so mise-managed versions win over ~/.bun/bin
+# and ~/.deno/bin (`mise doctor` flags anything ahead of them).
+eval "$(mise activate zsh)"
 
 # Color configuration
 if [[ "$TERM_PROGRAM" != "ghostty" ]]; then
