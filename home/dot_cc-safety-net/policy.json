@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "secret_protection": {
+    "overrides": {
+      "secret.basename.env": "off",
+      "secret.pattern.env-variant": "off"
+    }
+  }
+}
