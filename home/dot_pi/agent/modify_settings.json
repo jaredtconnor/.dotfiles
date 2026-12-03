@@ -10,9 +10,13 @@
     work machines, ~/.agent-tooling-work (commands/ become /prompts). The
     "!skills/**" and "!prompts/**" entries drop what Pi would auto-discover
     from the AI mirror (~/.pi/agent/skills, ~/.pi/agent/prompts and
-    ~/.agents/skills, which also holds the third-party packs), so each skill
-    loads once and the packs stay out of every prompt. Package skills still
-    load.
+    ~/.agents/skills), so each skill loads once. Third-party pack skills under
+    ~/.skills-external are listed one directory each, picked the way the
+    mirror scripts pick them: every SKILL.md under a pack's skills folder, or
+    one level deep for packs without one (gstack), skipping any name your own
+    skills or an earlier pack already claimed. Pointing Pi at the pack repos
+    directly would also load their test fixtures and sandbox copies and warn
+    on every duplicate name. Package skills still load.
 */ -}}
 {{- $managed := `{
   "defaultProvider": "anthropic",
@@ -56,6 +60,18 @@
 {{- range $roots }}
 {{-   if stat (joinPath . "skills") }}{{ $skills = append $skills (joinPath . "skills") }}{{ end }}
 {{-   if stat (joinPath . "commands") }}{{ $prompts = append $prompts (joinPath . "commands") }}{{ end }}
+{{- end }}
+{{- $claimed := dict }}
+{{- range $roots }}
+{{-   range glob (printf "%s/skills/**/SKILL.md" (. | replace "\\" "/")) }}{{ $_ := set $claimed (dir . | base) true }}{{ end }}
+{{- end }}
+{{- range glob (printf "%s/.skills-external/*" .chezmoi.homeDir) }}
+{{-   $pattern := printf "%s/*/SKILL.md" . }}
+{{-   if stat (printf "%s/skills" .) }}{{ $pattern = printf "%s/skills/**/SKILL.md" . }}{{ end }}
+{{-   range glob $pattern }}
+{{-     $name := dir . | base }}
+{{-     if not (hasKey $claimed $name) }}{{ $_ := set $claimed $name true }}{{ $skills = append $skills (dir .) }}{{ end }}
+{{-   end }}
 {{- end }}
 {{- $_ := set $managed "skills" $skills }}
 {{- $_ := set $managed "prompts" $prompts }}
